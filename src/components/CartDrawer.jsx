@@ -101,7 +101,7 @@ export default function CartDrawer() {
                 return (
                   <li key={line.id} className="line">
                     <Link to={`/album/${album.id}`} className="line-thumb" onClick={() => setOpen(false)}>
-                      <img src={album.image.src} alt="" />
+                      <img src={album.image.srcSm} alt="" />
                     </Link>
                     <div className="line-body">
                       <div className="line-top">

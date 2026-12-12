@@ -134,7 +134,7 @@ function Product({ album }) {
           {others.map((a) => (
             <li key={a.id}>
               <Link to={`/album/${a.id}`} className="other">
-                <img src={a.image.src} alt="" loading="lazy" draggable="false" />
+                <img src={a.image.srcSm} alt="" loading="lazy" draggable="false" />
                 <span className="other-name">{a.name}</span>
                 <span className="other-price">{formatPrice(a.price)}</span>
               </Link>

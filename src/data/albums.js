@@ -4,7 +4,12 @@
 // Images : photos produit détourées (scripts/detourer.mjs → public/albums/).
 import IMAGES from './albums-images.json'
 
-const img = (n) => ({ ...IMAGES[n], src: `${import.meta.env.BASE_URL}${IMAGES[n].src}` })
+const base = import.meta.env.BASE_URL
+const img = (n) => ({
+  ...IMAGES[n],
+  src: base + IMAGES[n].src, // pleine taille (fiche produit)
+  srcSm: base + IMAGES[n].srcSm, // 640 px (couloir 3D, catalogue, vignettes)
+})
 
 export const ALBUMS = [
   {

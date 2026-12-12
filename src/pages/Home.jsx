@@ -10,7 +10,7 @@ function Exhibit({ album, inCart }) {
     <article className="exhibit">
       <Link to={`/album/${album.id}`} className="exhibit-object" tabIndex={-1} aria-hidden="true">
         <img
-          src={album.image.src}
+          src={album.image.srcSm}
           width={album.image.w}
           height={album.image.h}
           alt=""

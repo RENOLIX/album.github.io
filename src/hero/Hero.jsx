@@ -25,7 +25,6 @@ export default function Hero() {
   const [bay, setBay] = useState(0)
   const [atEnd, setAtEnd] = useState(false)
   const [active, setActive] = useState(true)
-  const compact = useMedia('(max-width: 760px)')
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
 
   useEffect(() => {
@@ -49,7 +48,9 @@ export default function Hero() {
       if (barRef.current) barRef.current.style.transform = `scaleX(${p.toFixed(4)})`
 
       const camZ = CAM_START + (CAM_END - CAM_START) * p
-      setBay(clamp(Math.round(-(camZ - 4.2) / BAY), 0, ALBUMS.length - 1))
+      // l'album « en cours » est celui qu'on voit le mieux : plus loin devant sur un écran en hauteur
+      const ahead = window.innerWidth / window.innerHeight < 0.85 ? 6.8 : 4.2
+      setBay(clamp(Math.round(-(camZ - ahead) / BAY), 0, ALBUMS.length - 1))
       setAtEnd(p > 0.93)
       setActive(r.bottom > 0 && r.top < window.innerHeight)
     }
@@ -88,7 +89,6 @@ export default function Hero() {
             inCart={inCart}
             onOpen={onOpen}
             active={active}
-            compact={compact}
             reduced={reduced}
           />
         </Suspense>

@@ -1,6 +1,5 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { MeshReflectorMaterial, useTexture } from '@react-three/drei'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { ALBUMS, formatPrice } from '../data/albums.js'
 
@@ -32,12 +31,15 @@ export const FRAMES = ALBUMS.map((album, i) => {
     z: -i * BAY,
     w: (ALBUM_H * pw) / ph,
     h: ALBUM_H,
-    src,
+    src: album.image.srcSm,
   }
 })
 
 // Précharge les albums dès que le module est chargé.
-FRAMES.forEach((f) => useTexture.preload(f.src))
+useLoader.preload(
+  THREE.TextureLoader,
+  FRAMES.map((f) => f.src),
+)
 
 /* ------------------------------------------------------------------ */
 /* Textures dessinées (ombre portée, cartels, cadre vide)              */
@@ -148,12 +150,7 @@ function Cartel({ album, dot, fontsReady, ...props }) {
 /* ------------------------------------------------------------------ */
 /* Un album accroché au mur                                            */
 /* ------------------------------------------------------------------ */
-function Picture({ frame }) {
-  const tex = useTexture(frame.src)
-  useMemo(() => {
-    tex.colorSpace = THREE.SRGBColorSpace
-    tex.anisotropy = 8
-  }, [tex])
+function Picture({ frame, tex }) {
   return (
     <mesh position={[0, 0, 0.03]}>
       <planeGeometry args={[frame.w, frame.h]} />
@@ -162,15 +159,36 @@ function Picture({ frame }) {
   )
 }
 
-function Frame({ frame, shadowTex, dot, fontsReady, onOpen }) {
+/* Reflet de l'album dans le sol brillant : une copie retournée, très pâle. */
+function Reflection({ frame, tex }) {
+  const x = frame.side === 'L' ? -W + 0.14 : W - 0.14
+  const ry = frame.side === 'L' ? Math.PI / 2 : -Math.PI / 2
+  return (
+    <mesh position={[x, -FRAME_Y, frame.z]} rotation={[0, ry, 0]} scale={[1, -1, 1]}>
+      <planeGeometry args={[frame.w, frame.h]} />
+      <meshBasicMaterial
+        map={tex}
+        toneMapped={false}
+        transparent
+        opacity={0.85}
+        depthWrite={false}
+        side={THREE.DoubleSide}
+      />
+    </mesh>
+  )
+}
+
+function Frame({ frame, tex, shadowTex, dot, fontsReady, onOpen }) {
   const inner = useRef()
   const [hovered, setHovered] = useState(false)
   const { w, h } = frame
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const g = inner.current
     if (!g) return
-    g.position.z = THREE.MathUtils.damp(g.position.z, hovered ? 0.16 : 0, 9, dt)
+    const target = hovered ? 0.16 : 0
+    g.position.z = THREE.MathUtils.damp(g.position.z, target, 9, Math.min(dt, 0.1))
+    if (Math.abs(g.position.z - target) > 0.001) state.invalidate()
   })
 
   useEffect(() => () => (document.body.style.cursor = ''), [])
@@ -202,17 +220,10 @@ function Frame({ frame, shadowTex, dot, fontsReady, onOpen }) {
           onOpen(frame.album.id)
         }}
       >
-        <Suspense fallback={null}>
-          <Picture frame={frame} />
-        </Suspense>
+        <Picture frame={frame} tex={tex} />
       </group>
 
-      <Cartel
-        album={frame.album}
-        dot={dot}
-        fontsReady={fontsReady}
-        position={[-w / 2 + 0.22, -h / 2 - 0.32, -0.092]}
-      />
+      <Cartel album={frame.album} dot={dot} fontsReady={fontsReady} position={[-w / 2 + 0.22, -h / 2 - 0.32, -0.092]} />
     </group>
   )
 }
@@ -264,7 +275,7 @@ function EmptyFrame({ shadowTex, fontsReady }) {
       </mesh>
       <mesh>
         <boxGeometry args={[w + 0.07, h + 0.07, 0.05]} />
-        <meshStandardMaterial color="#121212" roughness={0.5} />
+        <meshBasicMaterial color="#141414" />
       </mesh>
       <mesh position={[0, 0, 0.027]}>
         <planeGeometry args={[w, h]} />
@@ -277,26 +288,14 @@ function EmptyFrame({ shadowTex, fontsReady }) {
 /* ------------------------------------------------------------------ */
 /* Murs, sol, plafond                                                   */
 /* ------------------------------------------------------------------ */
-function Hall({ compact }) {
+function Hall() {
   const glow = useGlowTexture()
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, MID_Z]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, MID_Z]} renderOrder={2}>
         <planeGeometry args={[W * 2, LEN]} />
-        <MeshReflectorMaterial
-          resolution={compact ? 256 : 768}
-          blur={compact ? [120, 40] : [420, 110]}
-          mixBlur={1}
-          mixStrength={compact ? 0.35 : 0.45}
-          mixContrast={1}
-          mirror={0.45}
-          depthScale={0.5}
-          minDepthThreshold={0.5}
-          maxDepthThreshold={1.3}
-          roughness={1}
-          metalness={0}
-          color="#d8d6d1"
-        />
+        {/* sol laqué : légèrement transparent pour laisser voir les reflets en dessous */}
+        <meshBasicMaterial color="#dcdad5" transparent opacity={0.8} depthWrite={false} />
       </mesh>
 
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, H, MID_Z]}>
@@ -342,6 +341,13 @@ function Hall({ compact }) {
           </mesh>
         </group>
       ))}
+      {/* leurs reflets dans le sol */}
+      {[-1.1, 1.1].map((x) => (
+        <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, -H + 0.01, MID_Z]}>
+          <planeGeometry args={[0.5, LEN]} />
+          <meshBasicMaterial map={glow} transparent opacity={1} depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
     </>
   )
 }
@@ -350,7 +356,18 @@ function Hall({ compact }) {
 /* Caméra pilotée par le défilement                                     */
 /* ------------------------------------------------------------------ */
 function Rig({ progress, pointer, reduced }) {
-  const { camera, size } = useThree()
+  const { camera, size, invalidate } = useThree()
+
+  // Rendu à la demande : on ne redessine que quand on défile ou qu'on bouge la souris.
+  useEffect(() => {
+    const wake = () => invalidate()
+    window.addEventListener('scroll', wake, { passive: true })
+    window.addEventListener('pointermove', wake, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', wake)
+      window.removeEventListener('pointermove', wake)
+    }
+  }, [invalidate])
 
   useEffect(() => {
     camera.rotation.order = 'YXZ'
@@ -363,7 +380,7 @@ function Rig({ progress, pointer, reduced }) {
     camera.updateProjectionMatrix()
   }, [camera, size])
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const d = Math.min(dt, 0.1)
     const target = THREE.MathUtils.lerp(CAM_START, CAM_END, progress.current)
     camera.position.z = THREE.MathUtils.damp(camera.position.z, target, 3.4, d)
@@ -371,6 +388,12 @@ function Rig({ progress, pointer, reduced }) {
       camera.rotation.y = THREE.MathUtils.damp(camera.rotation.y, -pointer.current.x * 0.11, 2.4, d)
       camera.rotation.x = THREE.MathUtils.damp(camera.rotation.x, pointer.current.y * 0.035, 2.4, d)
     }
+    const moving =
+      Math.abs(camera.position.z - target) > 0.002 ||
+      (!reduced &&
+        (Math.abs(camera.rotation.y + pointer.current.x * 0.11) > 0.0005 ||
+          Math.abs(camera.rotation.x - pointer.current.y * 0.035) > 0.0005))
+    if (moving) state.invalidate()
   })
   return null
 }
@@ -379,10 +402,7 @@ function useFontsReady() {
   const [ready, setReady] = useState(false)
   useEffect(() => {
     let alive = true
-    Promise.all([
-      document.fonts.load(`640 46px ${FONT}`),
-      document.fonts.load(`400 29px ${FONT}`),
-    ])
+    Promise.all([document.fonts.load(`640 46px ${FONT}`), document.fonts.load(`400 29px ${FONT}`)])
       .catch(() => {})
       .finally(() => alive && setReady(true))
     return () => {
@@ -392,44 +412,109 @@ function useFontsReady() {
   return ready
 }
 
-function Scene({ progress, pointer, inCart, onOpen, compact, reduced }) {
+function Scene({ progress, pointer, inCart, onOpen, reduced, onReady }) {
   const shadowTex = useShadowTexture()
   const fontsReady = useFontsReady()
+  const textures = useLoader(
+    THREE.TextureLoader,
+    FRAMES.map((f) => f.src),
+  )
+  const { gl, scene, camera, invalidate, size } = useThree()
+  // Écran en hauteur : on resserre le couloir (les albums sont sur les murs, donc pas déformés).
+  const narrow = size.width / size.height < 0.85 ? 0.62 : 1
+
+  // Envoie toutes les textures à la carte graphique et compile les shaders d'un coup,
+  // avant la première image : plus d'à-coups quand on commence à défiler.
+  const world = useRef()
+  const [shown, setShown] = useState(false)
+  useLayoutEffect(() => {
+    let alive = true
+    const nextFrame = () => new Promise((r) => requestAnimationFrame(r))
+    gl.debug.checkShaderErrors = false // évite les lectures bloquantes du pilote graphique
+    const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy())
+    ;(async () => {
+      // une texture par image, pour ne jamais bloquer la page plus de quelques millisecondes
+      for (const t of textures) {
+        if (!alive) return
+        t.colorSpace = THREE.SRGBColorSpace
+        t.anisotropy = aniso
+        gl.initTexture(t)
+        await nextFrame()
+      }
+      if (!alive || !world.current) return
+      // Premier affichage fait en coulisse (le canvas est encore transparent), un objet par image :
+      // chaque shader est compilé et finalisé sans jamais geler la page.
+      world.current.visible = true
+      const meshes = []
+      world.current.traverse((o) => o.isMesh && meshes.push(o))
+      meshes.forEach((m) => (m.visible = false))
+      for (const m of meshes) {
+        if (!alive) return
+        m.visible = true
+        const t0 = performance.now()
+        gl.render(scene, camera)
+        if (performance.now() - t0 > 6) await nextFrame()
+      }
+      if (!alive) return
+      setShown(true)
+      invalidate()
+      onReady?.()
+    })()
+    return () => {
+      alive = false
+    }
+  }, [textures, gl, scene, camera, invalidate, onReady])
   return (
     <>
       <color attach="background" args={[FOG]} />
-      <fog attach="fog" args={[FOG, 8, compact ? 52 : 62]} />
-      <ambientLight intensity={3.1} />
-      <directionalLight position={[0, 6, 4]} intensity={1.1} />
+      <fog attach="fog" args={[FOG, 8, 58]} />
       <Rig progress={progress} pointer={pointer} reduced={reduced} />
-      <Hall compact={compact} />
-      {FRAMES.map((f) => (
-        <Frame
-          key={f.key}
-          frame={f}
-          shadowTex={shadowTex}
-          dot={inCart.has(f.album.id)}
-          fontsReady={fontsReady}
-          onOpen={onOpen}
-        />
-      ))}
-      <EmptyFrame shadowTex={shadowTex} fontsReady={fontsReady} />
+      {/* caché tant que les textures ne sont pas prêtes sur la carte graphique */}
+      <group ref={world} visible={shown} scale={[narrow, 1, 1]}>
+        <Hall />
+        {FRAMES.map((f, i) => (
+          <Reflection key={'r' + f.key} frame={f} tex={textures[i]} />
+        ))}
+        {FRAMES.map((f, i) => (
+          <Frame
+            key={f.key}
+            frame={f}
+            tex={textures[i]}
+            shadowTex={shadowTex}
+            dot={inCart.has(f.album.id)}
+            fontsReady={fontsReady}
+            onOpen={onOpen}
+          />
+        ))}
+        <EmptyFrame shadowTex={shadowTex} fontsReady={fontsReady} />
+      </group>
     </>
   )
 }
 
-export default function Corridor({ progress, pointer, inCart, onOpen, active, compact, reduced }) {
+export default function Corridor({ progress, pointer, inCart, onOpen, active, reduced }) {
+  const [ready, setReady] = useState(false)
+  const onReady = useCallback(() => setReady(true), [])
+  // Net sur les écrans haute densité, sans dépasser 2 (au-delà, le coût explose pour un gain invisible).
+  const dpr = typeof window === 'undefined' ? 1 : Math.min(window.devicePixelRatio || 1, 2)
   return (
     <Canvas
-      className="corridor-canvas"
+      className={`corridor-canvas${ready ? ' is-ready' : ''}`}
       flat
-      dpr={[1, compact ? 1.5 : 1.75]}
-      frameloop={active ? 'always' : 'never'}
-      camera={{ fov: 56, near: 0.1, far: 120, position: [0, CAM_Y, CAM_START] }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      dpr={dpr}
+      frameloop={active ? 'demand' : 'never'}
+      camera={{ fov: 56, near: 0.1, far: 80, position: [0, CAM_Y, CAM_START] }}
+      gl={{ antialias: dpr < 2, powerPreference: 'high-performance', stencil: false }}
       aria-hidden="true"
     >
-      <Scene progress={progress} pointer={pointer} inCart={inCart} onOpen={onOpen} compact={compact} reduced={reduced} />
+      <Scene
+        progress={progress}
+        pointer={pointer}
+        inCart={inCart}
+        onOpen={onOpen}
+        reduced={reduced}
+        onReady={onReady}
+      />
     </Canvas>
   )
 }

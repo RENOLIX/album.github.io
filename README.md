@@ -16,6 +16,6 @@ Chaque push sur `main` déploie le site sur GitHub Pages (`.github/workflows/dep
 ## Modifier le catalogue
 
 - Albums, descriptions et **prix (exemples à remplacer)** : `src/data/albums.js`
-- Nouvelles photos : déposer l'image dans `raw-albums/`, puis `node scripts/detourer.mjs <fichier>` pour la détourer (sortie dans `public/albums/`).
+- Nouvelles photos : déposer l'image dans `raw-albums/`, puis `node scripts/detourer.mjs <fichier>` pour la détourer et `node scripts/variantes.mjs` pour créer la version légère (sortie dans `public/albums/`).
 
 Le panier est une démo : aucun paiement réel.
