@@ -24,7 +24,7 @@ export default function AlbumPage() {
 }
 
 function Product({ album }) {
-  const { add, setOpen, inCart } = useCart()
+  const { add, setOpen } = useCart()
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(0)
 
@@ -70,7 +70,6 @@ function Product({ album }) {
         <div className="album-panel">
           <h1 className="display album-title">
             {album.name}
-            {inCart.has(album.id) && <span className="dot" aria-label="déjà dans votre panier" />}
           </h1>
           <p className="album-tag">{album.tagline}</p>
           <p className="album-desc">{album.description}</p>
@@ -109,7 +108,6 @@ function Product({ album }) {
                 ) : (
                   'Ajouter au panier'
                 )}
-                {added > 0 && <span className="stamp" key={added} aria-hidden="true" />}
               </button>
             </div>
             <p className={`buy-confirm${added ? ' is-visible' : ''}`} aria-live="polite">

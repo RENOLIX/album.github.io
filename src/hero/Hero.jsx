@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { ALBUMS, formatPrice } from '../data/albums.js'
-import { useCart } from '../store/cart.jsx'
 import { scrollToSection } from '../lib/scroll.js'
 import { useMedia } from '../lib/useMedia.js'
 
@@ -16,7 +15,6 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 
 export default function Hero() {
   const navigate = useNavigate()
-  const { inCart } = useCart()
   const heroRef = useRef(null)
   const introRef = useRef(null)
   const barRef = useRef(null)
@@ -86,7 +84,6 @@ export default function Hero() {
           <Corridor
             progress={progress}
             pointer={pointer}
-            inCart={inCart}
             onOpen={onOpen}
             active={active}
             reduced={reduced}
@@ -121,7 +118,6 @@ export default function Hero() {
             </span>
             <span className="hud-name">
               <span className="hud-name-text">{album.name}</span>
-              {inCart.has(album.id) && <span className="dot" aria-label="dans votre panier" />}
             </span>
             <span className="hud-price">{formatPrice(album.price)}</span>
             <Link className="hud-link" to={`/album/${album.id}`} aria-label={`Voir l'${album.name}`}>

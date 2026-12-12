@@ -52,8 +52,14 @@ export default function Nav() {
             {l.label}
           </button>
         ))}
+        <Link to="/contact" className="nav-link">
+          Contact
+        </Link>
       </nav>
       <div className="nav-actions">
+        <Link to="/contact" className="nav-contact">
+          Contact
+        </Link>
         <button
           type="button"
           className="nav-cart"

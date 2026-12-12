@@ -12,11 +12,12 @@ export default function Footer() {
         <nav className="footer-links" aria-label="Pied de page">
           <button type="button" onClick={() => goTo('albums')}>Albums</button>
           <button type="button" onClick={() => goTo('etapes')}>Comment ça marche</button>
+          <Link to="/contact">Contact</Link>
         </nav>
       </div>
       <div className="footer-bottom">
         <p>© {new Date().getFullYear()} Sublimax · Albums photo</p>
-        <p>Site de démonstration : prix indicatifs, aucun paiement réel. Photos d'exemple : Unsplash.</p>
+        <p>Paiement à la livraison.</p>
       </div>
     </footer>
   )

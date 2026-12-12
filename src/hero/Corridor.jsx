@@ -76,7 +76,7 @@ function useGlowTexture() {
 
 const FONT = '"Archivo Variable", "Archivo", system-ui, sans-serif'
 
-function drawCartel(canvas, { title, meta, price, dot }) {
+function drawCartel(canvas, { title, meta, price }) {
   const ctx = canvas.getContext('2d')
   const { width: w, height: h } = canvas
   ctx.clearRect(0, 0, w, h)
@@ -102,15 +102,9 @@ function drawCartel(canvas, { title, meta, price, dot }) {
   ctx.fillStyle = '#141414'
   ctx.font = `600 34px ${FONT}`
   ctx.fillText(price, 34, h - 40)
-  if (dot) {
-    ctx.fillStyle = '#d4231c'
-    ctx.beginPath()
-    ctx.arc(w - 52, 58, 19, 0, Math.PI * 2)
-    ctx.fill()
-  }
 }
 
-function Cartel({ album, dot, fontsReady, ...props }) {
+function Cartel({ album, fontsReady, ...props }) {
   const canvas = useMemo(() => {
     const c = document.createElement('canvas')
     c.width = 512
@@ -129,10 +123,9 @@ function Cartel({ album, dot, fontsReady, ...props }) {
       title: album.name,
       meta: album.specs[0],
       price: formatPrice(album.price),
-      dot,
     })
     texture.needsUpdate = true
-  }, [album, dot, fontsReady, canvas, texture])
+  }, [album, fontsReady, canvas, texture])
 
   return (
     <mesh {...props}>
@@ -178,7 +171,7 @@ function Reflection({ frame, tex }) {
   )
 }
 
-function Frame({ frame, tex, shadowTex, dot, fontsReady, onOpen }) {
+function Frame({ frame, tex, shadowTex, fontsReady, onOpen }) {
   const inner = useRef()
   const [hovered, setHovered] = useState(false)
   const { w, h } = frame
@@ -223,7 +216,7 @@ function Frame({ frame, tex, shadowTex, dot, fontsReady, onOpen }) {
         <Picture frame={frame} tex={tex} />
       </group>
 
-      <Cartel album={frame.album} dot={dot} fontsReady={fontsReady} position={[-w / 2 + 0.22, -h / 2 - 0.32, -0.092]} />
+      <Cartel album={frame.album} fontsReady={fontsReady} position={[-w / 2 + 0.22, -h / 2 - 0.32, -0.092]} />
     </group>
   )
 }
@@ -412,7 +405,7 @@ function useFontsReady() {
   return ready
 }
 
-function Scene({ progress, pointer, inCart, onOpen, reduced, onReady }) {
+function Scene({ progress, pointer, onOpen, reduced, onReady }) {
   const shadowTex = useShadowTexture()
   const fontsReady = useFontsReady()
   const textures = useLoader(
@@ -481,7 +474,6 @@ function Scene({ progress, pointer, inCart, onOpen, reduced, onReady }) {
             frame={f}
             tex={textures[i]}
             shadowTex={shadowTex}
-            dot={inCart.has(f.album.id)}
             fontsReady={fontsReady}
             onOpen={onOpen}
           />
@@ -492,7 +484,7 @@ function Scene({ progress, pointer, inCart, onOpen, reduced, onReady }) {
   )
 }
 
-export default function Corridor({ progress, pointer, inCart, onOpen, active, reduced }) {
+export default function Corridor({ progress, pointer, onOpen, active, reduced }) {
   const [ready, setReady] = useState(false)
   const onReady = useCallback(() => setReady(true), [])
   // Net sur les écrans haute densité, sans dépasser 2 (au-delà, le coût explose pour un gain invisible).
@@ -510,7 +502,6 @@ export default function Corridor({ progress, pointer, inCart, onOpen, active, re
       <Scene
         progress={progress}
         pointer={pointer}
-        inCart={inCart}
         onOpen={onOpen}
         reduced={reduced}
         onReady={onReady}

@@ -2,10 +2,9 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Hero from '../hero/Hero.jsx'
 import { ALBUMS, formatPrice } from '../data/albums.js'
-import { useCart } from '../store/cart.jsx'
 import { scrollToSection } from '../lib/scroll.js'
 
-function Exhibit({ album, inCart }) {
+function Exhibit({ album }) {
   return (
     <article className="exhibit">
       <Link to={`/album/${album.id}`} className="exhibit-object" tabIndex={-1} aria-hidden="true">
@@ -22,7 +21,6 @@ function Exhibit({ album, inCart }) {
       <div className="cartel">
         <h3 className="cartel-name">
           <Link to={`/album/${album.id}`}>{album.name}</Link>
-          {inCart && <span className="dot" aria-label="dans votre panier" />}
         </h3>
         <p className="cartel-tag">{album.tagline}</p>
         <p className="cartel-meta">{album.specs.join(' · ')}</p>
@@ -37,7 +35,6 @@ function Exhibit({ album, inCart }) {
 
 export default function Home() {
   const { state } = useLocation()
-  const { inCart } = useCart()
 
   useEffect(() => {
     if (state?.scrollTo) {
@@ -61,7 +58,7 @@ export default function Home() {
           </div>
           <div className="hang">
             {ALBUMS.map((a) => (
-              <Exhibit key={a.id} album={a} inCart={inCart.has(a.id)} />
+              <Exhibit key={a.id} album={a} />
             ))}
           </div>
         </section>

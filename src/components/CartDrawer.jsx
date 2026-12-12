@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../store/cart.jsx'
 import { formatPrice, getAlbum } from '../data/albums.js'
 import { useGoToSection } from './Nav.jsx'
-import { Close, Minus, Plus, Check } from './Icons.jsx'
+import { Close, Minus, Plus } from './Icons.jsx'
 
 export default function CartDrawer() {
-  const { lines, total, count, open, setOpen, setQty, remove, clear } = useCart()
-  const [done, setDone] = useState(null)
+  const { lines, total, open, setOpen, setQty, remove } = useCart()
+  const navigate = useNavigate()
   const panelRef = useRef(null)
   const closeRef = useRef(null)
   const goTo = useGoToSection()
@@ -41,13 +41,9 @@ export default function CartDrawer() {
     }
   }, [open, setOpen])
 
-  useEffect(() => {
-    if (!open) setDone(null)
-  }, [open])
-
   const checkout = () => {
-    setDone({ count, total, ref: `SBX-${Math.random().toString(36).slice(2, 7).toUpperCase()}` })
-    clear()
+    setOpen(false)
+    navigate('/commande')
   }
 
   return (
@@ -61,24 +57,7 @@ export default function CartDrawer() {
           </button>
         </div>
 
-        {done ? (
-          <div className="drawer-done">
-            <span className="done-mark" aria-hidden="true">
-              <Check width={22} height={22} />
-            </span>
-            <h3>Commande de démonstration enregistrée</h3>
-            <p>
-              Référence <strong>{done.ref}</strong> · {done.count} album{done.count > 1 ? 's' : ''} ·{' '}
-              {formatPrice(done.total)}
-            </p>
-            <p className="muted">
-              Aucun paiement n'a été effectué : ce site est une démo. Le paiement en ligne sera branché ici.
-            </p>
-            <button className="btn btn-primary" onClick={() => setOpen(false)}>
-              Continuer la visite
-            </button>
-          </div>
-        ) : lines.length === 0 ? (
+        {lines.length === 0 ? (
           <div className="drawer-empty">
             <p className="drawer-empty-title">Votre panier est vide.</p>
             <p className="muted">Choisissez un album dans la galerie : il apparaîtra ici.</p>
@@ -107,7 +86,6 @@ export default function CartDrawer() {
                       <div className="line-top">
                         <p className="line-name">
                           {album.name}
-                          <span className="dot" aria-hidden="true" />
                         </p>
                         <p className="line-price">{formatPrice(unit * line.qty)}</p>
                       </div>
@@ -144,11 +122,10 @@ export default function CartDrawer() {
                 <span>Sous-total</span>
                 <strong>{formatPrice(total)}</strong>
               </div>
-              <p className="muted small">Livraison calculée à l'étape suivante.</p>
+              <p className="muted small">Livraison calculée à l'étape suivante. Paiement à la livraison.</p>
               <button className="btn btn-primary btn-block" onClick={checkout}>
                 Passer commande
               </button>
-              <p className="demo-note">Démo : aucun paiement réel n'est demandé.</p>
             </div>
           </>
         )}

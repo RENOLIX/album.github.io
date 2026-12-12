@@ -18,4 +18,6 @@ Chaque push sur `main` déploie le site sur GitHub Pages (`.github/workflows/dep
 - Albums, descriptions et **prix (exemples à remplacer)** : `src/data/albums.js`
 - Nouvelles photos : déposer l'image dans `raw-albums/`, puis `node scripts/detourer.mjs <fichier>` pour la détourer et `node scripts/variantes.mjs` pour créer la version légère (sortie dans `public/albums/`).
 
-Le panier est une démo : aucun paiement réel.
+Paiement à la livraison. Les commandes et les messages de contact sont pour l'instant gardés dans le navigateur (`src/store/records.js`), prêts à être envoyés vers l'admin.
+
+Réglages : frais de livraison et wilayas dans `src/data/shop.js`.
