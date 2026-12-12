@@ -5,7 +5,9 @@ import sharp from 'sharp'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 const MANIFEST = 'src/data/albums-images.json'
 const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'))
-const T = 4, RUN = 12, INSET = 3, RX = 9
+const T = Number(process.env.T || 4), RUN = 12, INSET = 3, RX = 9
+// Bords mesurés à la main quand le fond est trop proche de la couleur de l'album.
+const OVERRIDES = { 10: { top: 246 } }
 const pct = (a, p) => { const s = a.filter((v) => v >= 0).sort((x, y) => x - y); return s[Math.floor((s.length - 1) * p)] }
 function edge(get, n) {
   const bg = [0, 1, 2, 3, 4, 5].map(get).sort((a, b) => a - b)[3]
@@ -25,7 +27,9 @@ for (const id of process.argv.slice(2)) {
   for (let y = Math.floor(h * 0.2); y < h * 0.8; y++) { L.push(edge((x) => g(x, y), w)); R.push(edge((x) => g(w - 1 - x, y), w)) }
   for (let x = Math.floor(w * 0.2); x < w * 0.8; x++) { Tp.push(edge((y) => g(x, y), h)); B.push(edge((y) => g(x, h - 1 - y), h)) }
   const left = pct(L, 0.5) + INSET, right = w - 1 - pct(R, 0.5) - INSET
-  const top = pct(Tp, 0.5) + INSET, bottom = h - 1 - pct(B, 0.5) - INSET
+  let top = pct(Tp, 0.5) + INSET, bottom = h - 1 - pct(B, 0.5) - INSET
+  const o = OVERRIDES[id] || {}
+  if (o.top) top = o.top
   const cw = right - left + 1, ch = bottom - top + 1
   const crop = await sharp(`raw-albums/${file}`).extract({ left, top, width: cw, height: ch }).ensureAlpha().toBuffer()
   const mask = Buffer.from(`<svg width="${cw}" height="${ch}"><rect width="${cw}" height="${ch}" rx="${RX}" ry="${RX}"/></svg>`)

@@ -213,11 +213,13 @@ function Frame({ frame, tex, shadowTex, fontsReady, onOpen, narrow, turn }) {
   return (
     <group position={[x, FRAME_Y, frame.z]} scale={scale}>
     <group rotation={[0, ry, 0]}>
-      {/* ombre douce sur le mur */}
-      <mesh position={[0.05, -0.16, -0.1]} renderOrder={1}>
-        <planeGeometry args={[w * 1.6, h * 1.6]} />
-        <meshBasicMaterial map={shadowTex} transparent opacity={hovered ? 0.45 : 0.32} depthWrite={false} />
-      </mesh>
+      {/* ombre douce sur le mur (seulement quand l'album est à plat contre le mur) */}
+      {!turn && (
+        <mesh position={[0.05, -0.16, -0.1]} renderOrder={1}>
+          <planeGeometry args={[w * 1.6, h * 1.6]} />
+          <meshBasicMaterial map={shadowTex} transparent opacity={hovered ? 0.45 : 0.32} depthWrite={false} />
+        </mesh>
+      )}
 
       <group
         ref={inner}

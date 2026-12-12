@@ -88,11 +88,17 @@ export default function Home() {
 
         <section className="closing" aria-labelledby="closing-title">
           <div className="closing-card">
+            <div className="closing-blobs" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
             <div className="closing-copy">
               <h2 id="closing-title" className="display">Vos souvenirs méritent mieux qu'un téléphone.</h2>
               <p>Choisissez votre album, commandez en quelques minutes et recevez-le chez vous.</p>
               <div className="closing-actions">
-                <button className="btn closing-btn" onClick={() => scrollToSection('albums')}>
+                <button className="btn btn-primary" onClick={() => scrollToSection('albums')}>
                   Voir les albums
                 </button>
                 <Link to="/contact" className="closing-link">
