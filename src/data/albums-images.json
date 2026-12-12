@@ -52,5 +52,11 @@
     "w": 791,
     "h": 838,
     "srcSm": "albums/album-10-sm.webp"
+  },
+  "11": {
+    "src": "albums/album-11.webp",
+    "w": 1001,
+    "h": 1200,
+    "srcSm": "albums/album-11-sm.webp"
   }
 }

@@ -133,7 +133,7 @@ export default function Hero() {
         </div>
 
         <div className={`hero-end${atEnd ? ' is-visible' : ''}`} inert={!atEnd}>
-          <p className="hero-end-title">Le prochain mur, ce sont vos photos.</p>
+          <p className="hero-end-title">Trouvez l'album de votre mariage.</p>
           <div className="hero-actions">
             <button className="btn btn-primary" onClick={() => scrollToSection('albums')}>
               Voir tous les albums

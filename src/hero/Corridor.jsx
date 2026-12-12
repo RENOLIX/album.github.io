@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { ALBUMS, formatPrice } from '../data/albums.js'
+import IMAGES from '../data/albums-images.json'
 
 /* ------------------------------------------------------------------ */
 /* Géométrie du couloir (unités ≈ mètres)                              */
@@ -35,14 +36,21 @@ export const FRAMES = ALBUMS.map((album, i) => {
   }
 })
 
+// L'album de mariage accroché au mur du fond (pleine résolution : on le voit de face, de près).
+const END_IMG = IMAGES['11']
+const END_ALBUM = {
+  h: ALBUM_H,
+  w: (ALBUM_H * END_IMG.w) / END_IMG.h,
+  y: FRAME_Y + 0.12,
+  src: import.meta.env.BASE_URL + END_IMG.src,
+}
+const TEXTURE_SRCS = [...FRAMES.map((f) => f.src), END_ALBUM.src]
+
 // Précharge les albums dès que le module est chargé.
-useLoader.preload(
-  THREE.TextureLoader,
-  FRAMES.map((f) => f.src),
-)
+useLoader.preload(THREE.TextureLoader, TEXTURE_SRCS)
 
 /* ------------------------------------------------------------------ */
-/* Textures dessinées (ombre portée, cartels, cadre vide)              */
+/* Textures dessinées (ombre portée, cartels, lettrage)              */
 /* ------------------------------------------------------------------ */
 function useShadowTexture() {
   return useMemo(() => {
@@ -221,12 +229,14 @@ function Frame({ frame, tex, shadowTex, fontsReady, onOpen }) {
   )
 }
 
-/* Le mur du fond : un cadre vide, « votre album » */
-function EmptyFrame({ shadowTex, fontsReady }) {
+/* Le mur du fond : l'album de mariage, et une phrase en lettres collées au mur au-dessus */
+const LETTERING = { w: 3.3, h: 0.56 }
+
+function useLettering(fontsReady) {
   const canvas = useMemo(() => {
     const c = document.createElement('canvas')
-    c.width = 600
-    c.height = 760
+    c.width = 1650
+    c.height = 280
     return c
   }, [])
   const texture = useMemo(() => {
@@ -235,44 +245,59 @@ function EmptyFrame({ shadowTex, fontsReady }) {
     t.anisotropy = 8
     return t
   }, [canvas])
-
   useEffect(() => {
     const ctx = canvas.getContext('2d')
-    ctx.fillStyle = '#fbfbfa'
-    ctx.fillRect(0, 0, 600, 760)
-    ctx.fillStyle = '#efeeeb'
-    ctx.fillRect(90, 110, 420, 540)
-    ctx.setLineDash([14, 12])
-    ctx.strokeStyle = '#a9a6a0'
-    ctx.lineWidth = 3
-    ctx.strokeRect(90, 110, 420, 540)
-    ctx.setLineDash([])
-    ctx.fillStyle = '#6a6862'
+    const { width: w, height: h } = canvas
+    ctx.clearRect(0, 0, w, h)
     ctx.textAlign = 'center'
-    if ('fontStretch' in ctx) ctx.fontStretch = 'expanded'
-    ctx.font = `600 34px ${FONT}`
-    ctx.fillText('VOS PHOTOS', 300, 372)
+    ctx.textBaseline = 'alphabetic'
+    ctx.fillStyle = '#1b1b1a'
+    if ('fontStretch' in ctx) ctx.fontStretch = 'ultra-expanded'
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '22px'
+    ctx.font = `800 92px ${FONT}`
+    ctx.fillText('SUBLIMAX', w / 2, 112)
     if ('fontStretch' in ctx) ctx.fontStretch = 'normal'
-    ctx.font = `400 26px ${FONT}`
-    ctx.fillText('ici, bientôt', 300, 414)
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1px'
+    ctx.fillStyle = '#4a4844'
+    ctx.font = `400 58px ${FONT}`
+    ctx.fillText('La meilleure boutique pour vos albums de mariage', w / 2, 222)
     texture.needsUpdate = true
   }, [fontsReady, canvas, texture])
+  return texture
+}
 
-  const w = 1.9
-  const h = 2.4
+function EndWall({ tex, shadowTex, fontsReady, narrow }) {
+  const lettering = useLettering(fontsReady)
+  const { w, h, y } = END_ALBUM
+  // Annule le resserrement du couloir (portrait) : le mur du fond est vu de face, il ne doit pas être écrasé.
   return (
-    <group position={[0, FRAME_Y + 0.12, END_Z + 0.12]}>
-      <mesh position={[0.06, -0.18, -0.1]}>
-        <planeGeometry args={[(w + 0.08) * 1.6, (h + 0.08) * 1.6]} />
-        <meshBasicMaterial map={shadowTex} transparent opacity={0.28} depthWrite={false} />
+    <group position={[0, 0, END_Z]} scale={[1 / narrow, 1, 1]}>
+      <group position={[0, y, 0.12]}>
+        <mesh position={[0.06, -0.18, -0.1]}>
+          <planeGeometry args={[w * 1.6, h * 1.6]} />
+          <meshBasicMaterial map={shadowTex} transparent opacity={0.32} depthWrite={false} />
+        </mesh>
+        <mesh position={[0, 0, 0.03]}>
+          <planeGeometry args={[w, h]} />
+          <meshBasicMaterial map={tex} toneMapped={false} transparent alphaTest={0.05} />
+        </mesh>
+      </group>
+      {/* lettres collées au mur */}
+      <mesh position={[0, y + h / 2 + 0.5, 0.01]}>
+        <planeGeometry args={[LETTERING.w, LETTERING.h]} />
+        <meshBasicMaterial map={lettering} transparent toneMapped={false} depthWrite={false} />
       </mesh>
-      <mesh>
-        <boxGeometry args={[w + 0.07, h + 0.07, 0.05]} />
-        <meshBasicMaterial color="#141414" />
-      </mesh>
-      <mesh position={[0, 0, 0.027]}>
+      {/* reflet dans le sol */}
+      <mesh position={[0, -y, 0.15]} scale={[1, -1, 1]}>
         <planeGeometry args={[w, h]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
+        <meshBasicMaterial
+          map={tex}
+          toneMapped={false}
+          transparent
+          opacity={0.85}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+        />
       </mesh>
     </group>
   )
@@ -408,10 +433,7 @@ function useFontsReady() {
 function Scene({ progress, pointer, onOpen, reduced, onReady }) {
   const shadowTex = useShadowTexture()
   const fontsReady = useFontsReady()
-  const textures = useLoader(
-    THREE.TextureLoader,
-    FRAMES.map((f) => f.src),
-  )
+  const textures = useLoader(THREE.TextureLoader, TEXTURE_SRCS)
   const { gl, scene, camera, invalidate, size } = useThree()
   // Écran en hauteur : on resserre le couloir (les albums sont sur les murs, donc pas déformés).
   const narrow = size.width / size.height < 0.85 ? 0.62 : 1
@@ -478,7 +500,7 @@ function Scene({ progress, pointer, onOpen, reduced, onReady }) {
             onOpen={onOpen}
           />
         ))}
-        <EmptyFrame shadowTex={shadowTex} fontsReady={fontsReady} />
+        <EndWall tex={textures[FRAMES.length]} shadowTex={shadowTex} fontsReady={fontsReady} narrow={narrow} />
       </group>
     </>
   )
@@ -499,13 +521,7 @@ export default function Corridor({ progress, pointer, onOpen, active, reduced })
       gl={{ antialias: dpr < 2, powerPreference: 'high-performance', stencil: false }}
       aria-hidden="true"
     >
-      <Scene
-        progress={progress}
-        pointer={pointer}
-        onOpen={onOpen}
-        reduced={reduced}
-        onReady={onReady}
-      />
+      <Scene progress={progress} pointer={pointer} onOpen={onOpen} reduced={reduced} onReady={onReady} />
     </Canvas>
   )
 }
