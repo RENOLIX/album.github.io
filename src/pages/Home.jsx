@@ -4,7 +4,6 @@ import Hero from '../hero/Hero.jsx'
 import { ALBUMS, formatPrice } from '../data/albums.js'
 import { useCart } from '../store/cart.jsx'
 import { scrollToSection } from '../lib/scroll.js'
-import { ArrowRight } from '../components/Icons.jsx'
 
 function Exhibit({ album, inCart }) {
   return (
@@ -29,7 +28,7 @@ function Exhibit({ album, inCart }) {
         <p className="cartel-meta">{album.specs.join(' · ')}</p>
         <p className="cartel-price">{formatPrice(album.price)}</p>
         <Link className="cartel-link" to={`/album/${album.id}`} aria-label={`Voir l'${album.name}`}>
-          Voir l'album <ArrowRight />
+          Voir l'album
         </Link>
       </div>
     </article>
@@ -96,7 +95,7 @@ export default function Home() {
             <h2 id="closing-title" className="display">Le mur attend vos photos.</h2>
             <p className="section-lede">Neuf albums, du plus sage au plus coloré. Il y en a un pour chaque souvenir.</p>
             <button className="btn btn-primary" onClick={() => scrollToSection('albums')}>
-              Voir les albums <ArrowRight />
+              Voir les albums
             </button>
           </div>
         </section>

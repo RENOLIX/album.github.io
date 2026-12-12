@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ALBUMS, formatPrice, getAlbum } from '../data/albums.js'
 import { useCart } from '../store/cart.jsx'
-import { ArrowLeft, ArrowRight, Check, Minus, Plus } from '../components/Icons.jsx'
+import { Check, Minus, Plus } from '../components/Icons.jsx'
 
 function NotFound() {
   return (
@@ -10,7 +10,7 @@ function NotFound() {
       <h1 className="display">Cet album n'est pas accroché ici.</h1>
       <p className="section-lede">Le lien est peut-être ancien. Tous nos albums sont sur la page d'accueil.</p>
       <Link className="btn btn-primary" to="/" state={{ scrollTo: 'albums' }}>
-        Voir les albums <ArrowRight />
+        Voir les albums
       </Link>
     </main>
   )
@@ -53,7 +53,7 @@ function Product({ album }) {
       <div className="album-layout">
         <div className="album-stage">
           <Link className="back-link" to="/" state={{ scrollTo: 'albums' }}>
-            <ArrowLeft /> Tous les albums
+           Tous les albums
           </Link>
           <div className="stage-plinth">
             <img

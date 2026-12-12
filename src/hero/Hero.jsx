@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { ALBUMS, formatPrice } from '../data/albums.js'
 import { useCart } from '../store/cart.jsx'
-import { ArrowRight, ArrowDown } from '../components/Icons.jsx'
 import { scrollToSection } from '../lib/scroll.js'
 import { useMedia } from '../lib/useMedia.js'
 
@@ -104,10 +103,10 @@ export default function Hero() {
           </p>
           <div className="hero-actions">
             <button className="btn btn-primary" onClick={() => scrollToSection('albums')}>
-              Voir les albums <ArrowRight />
+              Voir les albums
             </button>
             <button className="btn btn-ghost" onClick={visit}>
-              Visiter la galerie <ArrowDown />
+              Visiter la galerie
             </button>
           </div>
         </div>
@@ -121,19 +120,19 @@ export default function Hero() {
               {String(ALBUMS.length).padStart(2, '0')}
             </span>
             <span className="hud-name">
-              {album.name}
+              <span className="hud-name-text">{album.name}</span>
               {inCart.has(album.id) && <span className="dot" aria-label="dans votre panier" />}
             </span>
             <span className="hud-price">{formatPrice(album.price)}</span>
-            <Link className="hud-link" to={`/album/${album.id}`}>
-              Voir l'album <ArrowRight />
+            <Link className="hud-link" to={`/album/${album.id}`} aria-label={`Voir l'${album.name}`}>
+              Voir
             </Link>
           </div>
           <div className="hud-track" aria-hidden="true">
             <span ref={barRef} />
           </div>
           <button className="hud-skip" onClick={() => scrollToSection('albums', reduced)}>
-            Passer la galerie <ArrowDown />
+            Passer la galerie
           </button>
         </div>
 
@@ -141,7 +140,7 @@ export default function Hero() {
           <p className="hero-end-title">Le prochain mur, ce sont vos photos.</p>
           <div className="hero-actions">
             <button className="btn btn-primary" onClick={() => scrollToSection('albums')}>
-              Voir tous les albums <ArrowRight />
+              Voir tous les albums
             </button>
           </div>
         </div>

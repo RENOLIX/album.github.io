@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useCart } from '../store/cart.jsx'
 import { formatPrice, getAlbum } from '../data/albums.js'
 import { useGoToSection } from './Nav.jsx'
-import { Close, Minus, Plus, ArrowRight, Check } from './Icons.jsx'
+import { Close, Minus, Plus, Check } from './Icons.jsx'
 
 export default function CartDrawer() {
   const { lines, total, count, open, setOpen, setQty, remove, clear } = useCart()
@@ -89,7 +89,7 @@ export default function CartDrawer() {
                 goTo('albums')
               }}
             >
-              Voir les albums <ArrowRight />
+              Voir les albums
             </button>
           </div>
         ) : (
@@ -146,7 +146,7 @@ export default function CartDrawer() {
               </div>
               <p className="muted small">Livraison calculée à l'étape suivante.</p>
               <button className="btn btn-primary btn-block" onClick={checkout}>
-                Passer commande <ArrowRight />
+                Passer commande
               </button>
               <p className="demo-note">Démo : aucun paiement réel n'est demandé.</p>
             </div>
