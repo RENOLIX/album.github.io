@@ -1,0 +1,47 @@
+{
+  "2": {
+    "src": "albums/album-2.webp",
+    "w": 1020,
+    "h": 1200
+  },
+  "3": {
+    "src": "albums/album-3.webp",
+    "w": 609,
+    "h": 851
+  },
+  "4": {
+    "src": "albums/album-4.webp",
+    "w": 906,
+    "h": 1200
+  },
+  "5": {
+    "src": "albums/album-5.webp",
+    "w": 995,
+    "h": 1200
+  },
+  "6": {
+    "src": "albums/album-6.webp",
+    "w": 636,
+    "h": 794
+  },
+  "7": {
+    "src": "albums/album-7.webp",
+    "w": 668,
+    "h": 834
+  },
+  "8": {
+    "src": "albums/album-8.webp",
+    "w": 692,
+    "h": 847
+  },
+  "9": {
+    "src": "albums/album-9.webp",
+    "w": 703,
+    "h": 735
+  },
+  "10": {
+    "src": "albums/album-10.webp",
+    "w": 791,
+    "h": 838
+  }
+}
