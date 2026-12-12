@@ -1173,38 +1173,177 @@ p {
 /* ---------------- Pied de page ---------------- */
 
 .footer {
-  padding: clamp(3rem, 6vw, 4.5rem) var(--pad) 2rem;
+  padding: 0 var(--pad) 1.75rem;
   border-top: 1px solid var(--ink);
+  background: var(--wall-deep);
 }
-.footer-top,
+.footer-services,
+.footer-main,
 .footer-bottom {
   max-width: var(--max);
   margin: 0 auto;
+}
+.footer-services {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--hair-strong);
+}
+.footer-services li {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1.6rem 1.5rem 1.6rem 0;
+}
+.footer-services li + li {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--hair-strong);
+}
+.footer-services strong {
+  font-size: 0.95rem;
+  font-weight: 640;
+}
+.footer-services span {
+  font-size: 0.86rem;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.8fr 1fr;
+  gap: 2.5rem 3rem;
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+}
+.footer-brand .wordmark {
+  font-size: 1.6rem;
+}
+.footer-brand p {
+  margin: 1rem 0 1.5rem;
+  max-width: 30ch;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.footer-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.88rem;
+  font-weight: 560;
+  transition: background 0.2s;
+}
+.footer-cta:hover {
+  background: #33312d;
+}
+.footer-col h2 {
+  margin: 0 0 1.1rem;
+  font-size: 0.74rem;
+  font-weight: 640;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+.footer-col a,
+.footer-col button {
+  padding: 0.15rem 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.footer-col a:hover,
+.footer-col button:hover {
+  color: var(--ink);
+}
+.footer-fees li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.footer-fee {
+  color: var(--ink);
+  font-weight: 560;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.footer-note {
+  margin: 0.9rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.footer-bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem 2rem;
-}
-.footer-top {
-  align-items: flex-end;
-}
-.wordmark--lg {
-  font-size: clamp(2.6rem, 9vw, 7rem);
-  letter-spacing: 0.02em;
-  line-height: 0.9;
-}
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2rem;
-}
-.footer-bottom {
-  margin-top: 2.5rem;
+  gap: 0.75rem 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hair-strong);
   font-size: 0.82rem;
   color: var(--ink-2);
 }
 .footer-bottom p {
   margin: 0;
+}
+.footer-credit {
+  color: var(--ink);
+  font-weight: 640;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-decoration-color: var(--hair-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.footer-credit:hover {
+  text-decoration-color: var(--ink);
+}
+@media (max-width: 900px) {
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .footer-services {
+    grid-template-columns: 1fr;
+  }
+  .footer-services li,
+  .footer-services li + li {
+    padding: 1.1rem 0;
+    border-left: none;
+  }
+  .footer-services li + li {
+    border-top: 1px solid var(--hair);
+  }
+  .footer-main {
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+  }
+  .footer-col a,
+  .footer-col button {
+    display: inline-block;
+    padding: 0.3rem 0;
+  }
 }
 
 /* ---------------- Panier ---------------- */
@@ -2364,4 +2503,9 @@ p {
   .form-row {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.footer-col a,
+.footer-col button,
+.footer-cta {
+  text-decoration: none;
 }

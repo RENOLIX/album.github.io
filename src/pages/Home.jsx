@@ -90,7 +90,7 @@ export default function Home() {
           </div>
           <div className="closing-copy">
             <h2 id="closing-title" className="display">Le mur attend vos photos.</h2>
-            <p className="section-lede">Neuf albums, du plus sage au plus coloré. Il y en a un pour chaque souvenir.</p>
+            <p className="section-lede">Des albums du plus sage au plus coloré, et du papier photo pour les remplir. Il y en a un pour chaque souvenir.</p>
             <button className="btn btn-primary" onClick={() => scrollToSection('albums')}>
               Voir les albums
             </button>

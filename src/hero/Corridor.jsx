@@ -160,12 +160,25 @@ function Picture({ frame, tex }) {
   )
 }
 
+/* Placement d'un album. Sur écran en hauteur le couloir est resserré (narrow) : on pivote alors
+   chaque album vers le visiteur (turn) pour qu'il soit vu presque de face, et on l'écarte du mur
+   d'autant. Le groupe est contre-étiré (1/narrow) pour que l'album garde ses vraies proportions. */
+function placement(frame, inset, narrow, turn) {
+  const s = frame.side === 'L' ? -1 : 1
+  const out = turn ? (frame.w / 2) * Math.sin(turn) + 0.06 : 0
+  return {
+    x: s * (W - inset) - (s * out) / narrow,
+    ry: -s * (Math.PI / 2 - turn),
+    scale: [1 / narrow, 1, 1],
+  }
+}
+
 /* Reflet de l'album dans le sol brillant : une copie retournée, très pâle. */
-function Reflection({ frame, tex }) {
-  const x = frame.side === 'L' ? -W + 0.14 : W - 0.14
-  const ry = frame.side === 'L' ? Math.PI / 2 : -Math.PI / 2
+function Reflection({ frame, tex, narrow, turn }) {
+  const { x, ry, scale } = placement(frame, 0.14, narrow, turn)
   return (
-    <mesh position={[x, -FRAME_Y, frame.z]} rotation={[0, ry, 0]} scale={[1, -1, 1]}>
+    <group position={[x, 0, frame.z]} scale={scale}>
+    <mesh position={[0, -FRAME_Y, 0]} rotation={[0, ry, 0]} scale={[1, -1, 1]}>
       <planeGeometry args={[frame.w, frame.h]} />
       <meshBasicMaterial
         map={tex}
@@ -176,10 +189,11 @@ function Reflection({ frame, tex }) {
         side={THREE.DoubleSide}
       />
     </mesh>
+    </group>
   )
 }
 
-function Frame({ frame, tex, shadowTex, fontsReady, onOpen }) {
+function Frame({ frame, tex, shadowTex, fontsReady, onOpen, narrow, turn }) {
   const inner = useRef()
   const [hovered, setHovered] = useState(false)
   const { w, h } = frame
@@ -194,11 +208,11 @@ function Frame({ frame, tex, shadowTex, fontsReady, onOpen }) {
 
   useEffect(() => () => (document.body.style.cursor = ''), [])
 
-  const x = frame.side === 'L' ? -W + 0.11 : W - 0.11
-  const ry = frame.side === 'L' ? Math.PI / 2 : -Math.PI / 2
+  const { x, ry, scale } = placement(frame, 0.11, narrow, turn)
 
   return (
-    <group position={[x, FRAME_Y, frame.z]} rotation={[0, ry, 0]}>
+    <group position={[x, FRAME_Y, frame.z]} scale={scale}>
+    <group rotation={[0, ry, 0]}>
       {/* ombre douce sur le mur */}
       <mesh position={[0.05, -0.16, -0.1]} renderOrder={1}>
         <planeGeometry args={[w * 1.6, h * 1.6]} />
@@ -225,6 +239,7 @@ function Frame({ frame, tex, shadowTex, fontsReady, onOpen }) {
       </group>
 
       <Cartel album={frame.album} fontsReady={fontsReady} position={[-w / 2 + 0.22, -h / 2 - 0.32, -0.092]} />
+    </group>
     </group>
   )
 }
@@ -437,6 +452,7 @@ function Scene({ progress, pointer, onOpen, reduced, onReady }) {
   const { gl, scene, camera, invalidate, size } = useThree()
   // Écran en hauteur : on resserre le couloir (les albums sont sur les murs, donc pas déformés).
   const narrow = size.width / size.height < 0.85 ? 0.62 : 1
+  const turn = narrow < 1 ? 0.62 : 0 // ~35° vers le visiteur sur téléphone
 
   // Envoie toutes les textures à la carte graphique et compile les shaders d'un coup,
   // avant la première image : plus d'à-coups quand on commence à défiler.
@@ -488,7 +504,7 @@ function Scene({ progress, pointer, onOpen, reduced, onReady }) {
       <group ref={world} visible={shown} scale={[narrow, 1, 1]}>
         <Hall />
         {FRAMES.map((f, i) => (
-          <Reflection key={'r' + f.key} frame={f} tex={textures[i]} />
+          <Reflection key={'r' + f.key} frame={f} tex={textures[i]} narrow={narrow} turn={turn} />
         ))}
         {FRAMES.map((f, i) => (
           <Frame
@@ -498,6 +514,8 @@ function Scene({ progress, pointer, onOpen, reduced, onReady }) {
             shadowTex={shadowTex}
             fontsReady={fontsReady}
             onOpen={onOpen}
+            narrow={narrow}
+            turn={turn}
           />
         ))}
         <EndWall tex={textures[FRAMES.length]} shadowTex={shadowTex} fontsReady={fontsReady} narrow={narrow} />
