@@ -58,5 +58,35 @@
     "w": 1001,
     "h": 1200,
     "srcSm": "albums/album-11-sm.webp"
+  },
+  "12": {
+    "src": "albums/album-12.webp",
+    "w": 865,
+    "h": 1200,
+    "srcSm": "albums/album-12-sm.webp"
+  },
+  "13": {
+    "src": "albums/album-13.webp",
+    "w": 1009,
+    "h": 1200,
+    "srcSm": "albums/album-13-sm.webp"
+  },
+  "14": {
+    "src": "albums/album-14.webp",
+    "w": 861,
+    "h": 1200,
+    "srcSm": "albums/album-14-sm.webp"
+  },
+  "15": {
+    "src": "albums/album-15.webp",
+    "w": 1011,
+    "h": 1134,
+    "srcSm": "albums/album-15-sm.webp"
+  },
+  "16": {
+    "src": "albums/album-16.webp",
+    "w": 967,
+    "h": 1200,
+    "srcSm": "albums/album-16-sm.webp"
   }
 }

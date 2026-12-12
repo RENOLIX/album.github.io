@@ -402,7 +402,7 @@ p {
 
 .hero {
   position: relative;
-  height: 640vh;
+  height: 920vh;
 }
 .hero-stage {
   position: sticky;
@@ -1916,7 +1916,7 @@ p {
   }
 
   .hero {
-    height: 560vh;
+    height: 810vh;
   }
   .hero-intro {
     top: calc(var(--nav-h) + 1rem);

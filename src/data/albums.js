@@ -102,6 +102,56 @@ export const ALBUMS = [
     price: 3500,
     image: img('10'),
   },
+  {
+    id: 'carrousel',
+    name: 'Album Carrousel',
+    tagline: 'Licornes, arc-en-ciel et nuages roses.',
+    description:
+      "Une couverture « Mon Album » toute rose : carrousel de licornes, ballons et arc-en-ciel. Pour garder les premières années de bébé.",
+    specs: ['Couverture rigide illustrée', 'Pour bébé'],
+    price: 2700,
+    image: img('12'),
+  },
+  {
+    id: 'photos-mosaique',
+    name: 'Album Mosaïque',
+    tagline: 'Motif aquarelle bleu et vert, titre jaune.',
+    description:
+      'Une couverture claire au motif aquarelle bleu et vert, avec « Photos » en lettres jaunes. Frais et facile à offrir.',
+    specs: ['Couverture rigide', 'Motif aquarelle'],
+    price: 2200,
+    image: img('13'),
+  },
+  {
+    id: 'papier-photo',
+    name: 'Papier photo brillant',
+    tagline: 'Format 10 × 15 cm, finition brillante.',
+    description:
+      'Du papier photo brillant pour imprimer vos photos chez vous, sur imprimante jet d’encre. Il sèche en 10 secondes.',
+    specs: ['100 feuilles', '10 × 15 cm', 'Jet d’encre'],
+    price: 1500,
+    image: img('14'),
+  },
+  {
+    id: 'premier-garcon',
+    name: 'Album Mon premier garçon',
+    tagline: 'Vert menthe, lettres rose doré.',
+    description:
+      'Un album de naissance vert menthe, « My first Boy baby » en lettres rose doré dans une couronne de feuillage. Pour suivre bébé mois après mois.',
+    specs: ['Album de naissance', 'Dorure rose'],
+    price: 2500,
+    image: img('15'),
+  },
+  {
+    id: 'ourson',
+    name: 'Album Ourson',
+    tagline: 'Ourson, cœur rose et ruban.',
+    description:
+      'Un ourson tout doux qui tient un cœur rose, sur un ciel bleu et rose avec un grand ruban. Le cadeau idéal pour une naissance.',
+    specs: ['Couverture rigide illustrée', 'Pour enfants'],
+    price: 2600,
+    image: img('16'),
+  },
 ]
 
 export const getAlbum = (id) => ALBUMS.find((a) => a.id === id)
