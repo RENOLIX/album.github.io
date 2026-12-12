@@ -38,9 +38,11 @@ export default function Hero() {
 
       const intro = introRef.current
       if (intro) {
-        const o = clamp(1 - p / 0.07, 0, 1)
+        // le texte s'efface dès les premiers pixels de défilement (120 px), quelle que soit la longueur du couloir
+        const s = Math.max(0, -r.top)
+        const o = clamp(1 - s / 120, 0, 1)
         intro.style.opacity = String(o)
-        intro.style.transform = `translate3d(0, ${(-p * 260).toFixed(1)}px, 0)`
+        intro.style.transform = `translate3d(0, ${(-Math.min(s, 120) * 0.5).toFixed(1)}px, 0)`
         intro.toggleAttribute('inert', o < 0.05)
       }
       if (barRef.current) barRef.current.style.transform = `scaleX(${p.toFixed(4)})`
