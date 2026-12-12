@@ -4,6 +4,8 @@ import Hero from '../hero/Hero.jsx'
 import { ALBUMS, formatPrice } from '../data/albums.js'
 import { scrollToSection } from '../lib/scroll.js'
 
+const CLOSING = ['carrousel', 'arabesque', 'ourson'].map((id) => ALBUMS.find((a) => a.id === id)).filter(Boolean)
+
 function Exhibit({ album }) {
   return (
     <article className="exhibit">
@@ -84,16 +86,25 @@ export default function Home() {
           </ol>
         </section>
 
-        <section className="section closing" aria-labelledby="closing-title">
-          <div className="closing-frame" aria-hidden="true">
-            <span>Vos photos</span>
-          </div>
-          <div className="closing-copy">
-            <h2 id="closing-title" className="display">Le mur attend vos photos.</h2>
-            <p className="section-lede">Des albums du plus sage au plus coloré, et du papier photo pour les remplir. Il y en a un pour chaque souvenir.</p>
-            <button className="btn btn-primary" onClick={() => scrollToSection('albums')}>
-              Voir les albums
-            </button>
+        <section className="closing" aria-labelledby="closing-title">
+          <div className="closing-card">
+            <div className="closing-copy">
+              <h2 id="closing-title" className="display">Vos souvenirs méritent mieux qu'un téléphone.</h2>
+              <p>Choisissez votre album, commandez en quelques minutes et recevez-le chez vous.</p>
+              <div className="closing-actions">
+                <button className="btn closing-btn" onClick={() => scrollToSection('albums')}>
+                  Voir les albums
+                </button>
+                <Link to="/contact" className="closing-link">
+                  Nous contacter
+                </Link>
+              </div>
+            </div>
+            <div className="closing-stack" aria-hidden="true">
+              {CLOSING.map((a) => (
+                <img key={a.id} src={a.image.srcSm} width={a.image.w} height={a.image.h} alt="" loading="lazy" decoding="async" draggable="false" />
+              ))}
+            </div>
           </div>
         </section>
       </main>

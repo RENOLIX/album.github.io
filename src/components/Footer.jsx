@@ -1,32 +1,16 @@
 import { Link } from 'react-router-dom'
 import { useGoToSection } from './Nav.jsx'
-import { ALBUMS, formatPrice } from '../data/albums.js'
-import { DELIVERY } from '../data/shop.js'
+import { ALBUMS } from '../data/albums.js'
 
 const SHOP = ['super-heros', 'princesse', 'ourson', 'classique-dore', 'arabesque', 'croco-rose', 'papier-photo']
   .map((id) => ALBUMS.find((a) => a.id === id))
   .filter(Boolean)
-
-const SERVICES = [
-  { title: 'Livraison dans les 58 wilayas', text: 'À domicile ou au bureau de livraison le plus proche.' },
-  { title: 'Paiement à la livraison', text: 'Vous payez en recevant votre colis, sans carte bancaire.' },
-  { title: 'Commande en deux minutes', text: 'Un formulaire court, sans créer de compte.' },
-]
 
 export default function Footer() {
   const goTo = useGoToSection()
   const top = () => window.scrollTo(0, 0)
   return (
     <footer className="footer">
-      <ul className="footer-services">
-        {SERVICES.map((s) => (
-          <li key={s.title}>
-            <strong>{s.title}</strong>
-            <span>{s.text}</span>
-          </li>
-        ))}
-      </ul>
-
       <div className="footer-main">
         <div className="footer-brand">
           <Link to="/" className="wordmark" onClick={top}>
@@ -80,18 +64,6 @@ export default function Footer() {
           </ul>
         </nav>
 
-        <div className="footer-col">
-          <h2>Livraison</h2>
-          <ul className="footer-fees">
-            {DELIVERY.map((d) => (
-              <li key={d.id}>
-                <span>{d.label}</span>
-                <span className="footer-fee">{formatPrice(d.fee)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="footer-note">Le livreur vous appelle avant de passer.</p>
-        </div>
       </div>
 
       <div className="footer-bottom">
