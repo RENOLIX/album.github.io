@@ -21,3 +21,10 @@ Chaque push sur `main` déploie le site sur GitHub Pages (`.github/workflows/dep
 Paiement à la livraison. Les commandes et les messages de contact sont pour l'instant gardés dans le navigateur (`src/store/records.js`), prêts à être envoyés vers l'admin.
 
 Réglages : frais de livraison et wilayas dans `src/data/shop.js`.
+
+## Logo et image d'attente du couloir
+
+- `node scripts/logo.mjs` : retire le fond blanc de `brand/logo-source.webp` et écrit `public/logo.webp`.
+- `public/poster-portrait.webp` et `public/poster-landscape.webp` : captures du premier plan du couloir 3D
+  (téléphone 430×932 et ordinateur 1600×900), affichées instantanément derrière le canvas. À refaire si
+  les albums du couloir (`GALLERY` dans `src/data/albums.js`) ou le décor changent.

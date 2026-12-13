@@ -1,15 +1,21 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { ALBUMS, formatPrice } from '../data/albums.js'
+import { GALLERY, formatPrice } from '../data/albums.js'
 import { scrollToSection } from '../lib/scroll.js'
 import { useMedia } from '../lib/useMedia.js'
+import IMAGES from '../data/albums-images.json'
 
-const Corridor = lazy(() => import('./Corridor.jsx'))
+// La 3D et les photos du couloir sont demandées dès le chargement de la page, en parallèle,
+// au lieu d'attendre l'affichage du hero.
+const corridorModule = import('./Corridor.jsx')
+for (const a of GALLERY) new Image().src = a.image.srcSm
+new Image().src = import.meta.env.BASE_URL + IMAGES['11'].src // album du mur du fond
+const Corridor = lazy(() => corridorModule)
 
 // Constantes recopiées de Corridor.jsx pour ne pas charger three.js avant l'heure.
 const BAY = 4.6
 const CAM_START = 7
-const CAM_END = -(ALBUMS.length - 1) * BAY - 14 + 6.4
+const CAM_END = -(GALLERY.length - 1) * BAY - 14 + 6.4
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 
@@ -50,7 +56,7 @@ export default function Hero() {
       const camZ = CAM_START + (CAM_END - CAM_START) * p
       // l'album « en cours » est celui qu'on voit le mieux : plus loin devant sur un écran en hauteur
       const ahead = window.innerWidth / window.innerHeight < 0.85 ? 6.8 : 4.2
-      setBay(clamp(Math.round(-(camZ - ahead) / BAY), 0, ALBUMS.length - 1))
+      setBay(clamp(Math.round(-(camZ - ahead) / BAY), 0, GALLERY.length - 1))
       setAtEnd(p > 0.93)
       setActive(r.bottom > 0 && r.top < window.innerHeight)
     }
@@ -77,7 +83,7 @@ export default function Hero() {
 
   const visit = () => window.scrollBy({ top: window.innerHeight * 0.85, behavior: reduced ? 'auto' : 'smooth' })
 
-  const album = ALBUMS[bay]
+  const album = GALLERY[bay]
 
   return (
     <section className="hero" ref={heroRef} aria-label="Galerie des albums">
@@ -116,7 +122,7 @@ export default function Hero() {
               {String(bay + 1).padStart(2, '0')}
               <span aria-hidden="true"> / </span>
               <span className="sr-only"> sur </span>
-              {String(ALBUMS.length).padStart(2, '0')}
+              {String(GALLERY.length).padStart(2, '0')}
             </span>
             <span className="hud-name">
               <span className="hud-name-text">{album.name}</span>

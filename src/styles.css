@@ -43,6 +43,17 @@ html.is-locked {
   overflow: hidden;
 }
 
+/* Safari iOS élargit la page pour tout ce qui dépasse à droite : on coupe net. */
+html {
+  overflow-x: hidden; /* sur html seulement : sur body, le couloir collant (sticky) ne marcherait plus */
+}
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
 body {
   margin: 0;
   background: var(--wall);
@@ -314,6 +325,26 @@ p {
   color: var(--ink);
 }
 
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+.logo {
+  display: block;
+  height: 22px;
+  width: auto;
+  max-width: 100%;
+}
+.logo--lg {
+  height: 34px;
+}
+@media (max-width: 520px) {
+  .nav .logo {
+    height: 18px;
+  }
+}
+
 .nav-links {
   display: flex;
   gap: 2.2rem;
@@ -402,7 +433,7 @@ p {
 
 .hero {
   position: relative;
-  height: 920vh;
+  height: 470vh;
 }
 .hero-stage {
   position: sticky;
@@ -410,13 +441,19 @@ p {
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background: #e6e5e1;
+  /* Image du premier plan du couloir : affichée tout de suite, la 3D se pose dessus sans raccord. */
+  background: #e6e5e1 url('/poster-landscape.webp') center / auto 100% no-repeat;
+}
+@media (max-aspect-ratio: 85/100) {
+  .hero-stage {
+    background-image: url('/poster-portrait.webp');
+  }
 }
 .corridor-canvas {
   position: absolute !important;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.6s var(--ease-out);
+  transition: opacity 0.25s ease-out;
 }
 .corridor-canvas.is-ready {
   opacity: 1;
@@ -1146,6 +1183,7 @@ p {
   border-radius: 32px;
   background: linear-gradient(135deg, #fde2ea 0%, #fbeadf 45%, #dcecf8 100%);
   overflow: hidden;
+  clip-path: inset(0 round 32px); /* Safari ne coupe pas toujours les taches floues animées */
 }
 /* taches de couleur floues qui dérivent lentement derrière le verre */
 .closing-blobs {
@@ -1357,9 +1395,7 @@ p {
   gap: 2.5rem 3rem;
   padding: clamp(2.5rem, 5vw, 4rem) 0;
 }
-.footer-brand .wordmark {
-  font-size: 1.6rem;
-}
+
 .footer-brand p {
   margin: 1rem 0 1.5rem;
   max-width: 30ch;
@@ -1496,6 +1532,7 @@ p {
   inset: 0;
   z-index: 60;
   pointer-events: none;
+  overflow: hidden; /* le panneau caché à droite ne doit pas élargir la page (iPhone) */
 }
 .drawer.is-open {
   pointer-events: auto;
@@ -2198,7 +2235,7 @@ p {
   }
 
   .hero {
-    height: 810vh;
+    height: 420vh;
   }
   .hero-intro {
     top: calc(var(--nav-h) + 1rem);

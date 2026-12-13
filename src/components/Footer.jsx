@@ -13,8 +13,8 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-main">
         <div className="footer-brand">
-          <Link to="/" className="wordmark" onClick={top}>
-            Sublimax
+          <Link to="/" className="wordmark" aria-label="Sublimax, accueil" onClick={top}>
+            <img src={import.meta.env.BASE_URL + 'logo.webp'} width="900" height="112" alt="Sublimax" className="logo logo--lg" loading="lazy" />
           </Link>
           <p>
             Des albums photo pour sortir vos souvenirs du téléphone : enfants, naissance, mariage et grands

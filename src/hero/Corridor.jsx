@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { ALBUMS, formatPrice } from '../data/albums.js'
+import { GALLERY, formatPrice } from '../data/albums.js'
 import IMAGES from '../data/albums-images.json'
 
 /* ------------------------------------------------------------------ */
@@ -13,7 +13,7 @@ export const BAY = 4.6 // distance entre deux albums successifs (murs alternés)
 const FRAME_Y = 2.05
 const ALBUM_H = 2.35 // hauteur d'un album accroché
 const CAM_Y = 1.62
-export const END_Z = -(ALBUMS.length - 1) * BAY - 14
+export const END_Z = -(GALLERY.length - 1) * BAY - 14
 export const CAM_START = 7
 export const CAM_END = END_Z + 6.4
 const ENTRY_Z = CAM_START + 6
@@ -23,7 +23,7 @@ const MID_Z = (ENTRY_Z + END_Z) / 2
 const WALL = '#efeeeb'
 const FOG = '#e6e5e1' // brume claire, pas blanche
 
-export const FRAMES = ALBUMS.map((album, i) => {
+export const FRAMES = GALLERY.map((album, i) => {
   const { w: pw, h: ph, src } = album.image
   return {
     key: album.id,
@@ -462,33 +462,21 @@ function Scene({ progress, pointer, onOpen, reduced, onReady }) {
   const [shown, setShown] = useState(false)
   useLayoutEffect(() => {
     let alive = true
-    const nextFrame = () => new Promise((r) => requestAnimationFrame(r))
     gl.debug.checkShaderErrors = false // évite les lectures bloquantes du pilote graphique
     const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy())
     ;(async () => {
-      // une texture par image, pour ne jamais bloquer la page plus de quelques millisecondes
+      // Toutes les textures d'un coup (6 petites images), puis tous les shaders compilés en une
+      // seule passe pendant que le canvas est encore transparent, et on affiche.
       for (const t of textures) {
-        if (!alive) return
         t.colorSpace = THREE.SRGBColorSpace
         t.anisotropy = aniso
         gl.initTexture(t)
-        await nextFrame()
       }
       if (!alive || !world.current) return
-      // Premier affichage fait en coulisse (le canvas est encore transparent), un objet par image :
-      // chaque shader est compilé et finalisé sans jamais geler la page.
       world.current.visible = true
-      const meshes = []
-      world.current.traverse((o) => o.isMesh && meshes.push(o))
-      meshes.forEach((m) => (m.visible = false))
-      for (const m of meshes) {
-        if (!alive) return
-        m.visible = true
-        const t0 = performance.now()
-        gl.render(scene, camera)
-        if (performance.now() - t0 > 6) await nextFrame()
-      }
+      if (gl.compileAsync) await gl.compileAsync(scene, camera)
       if (!alive) return
+      gl.render(scene, camera)
       setShown(true)
       invalidate()
       onReady?.()

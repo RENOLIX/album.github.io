@@ -156,6 +156,11 @@ export const ALBUMS = [
 
 export const getAlbum = (id) => ALBUMS.find((a) => a.id === id)
 
+// Les 6 albums accrochés dans le couloir 3D (le mur du fond garde l'album de mariage).
+export const GALLERY = ['super-heros', 'classique-dore', 'carrousel', 'fenetre-ivoire', 'ourson', 'croco-rouge']
+  .map(getAlbum)
+  .filter(Boolean)
+
 // Prix en dinars algériens : « 2 900 DA »
 const dzd = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 export const formatPrice = (n) => `${dzd.format(n).replace(/\u202f|\u00a0/g, '\u00a0')}\u00a0DA`
