@@ -35,12 +35,19 @@
 }
 
 html {
+  scrollbar-gutter: stable; /* bloquer le défilement (panier ouvert) ne décale plus la page */
   scrollbar-color: #bcb8b0 var(--wall);
   scrollbar-width: thin;
   -webkit-text-size-adjust: 100%;
 }
 html.is-locked {
   overflow: hidden;
+}
+html.is-locked body {
+  padding-right: var(--lock-gap, 0px);
+}
+html.is-locked .nav {
+  right: var(--lock-gap, 0px);
 }
 
 /* Safari iOS élargit la page pour tout ce qui dépasse à droite : on coupe net. */
@@ -1532,7 +1539,10 @@ p {
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  overflow: hidden; /* le panneau caché à droite ne doit pas élargir la page (iPhone) */
+  /* le panneau caché à droite ne doit pas élargir la page (iPhone). clip et non hidden :
+     hidden rend le tiroir défilable et le navigateur le fait sauter pour montrer le bouton focalisé */
+  overflow: hidden;
+  overflow: clip;
 }
 .drawer.is-open {
   pointer-events: auto;

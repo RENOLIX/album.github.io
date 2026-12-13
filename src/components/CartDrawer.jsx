@@ -15,8 +15,13 @@ export default function CartDrawer() {
   useEffect(() => {
     if (!open) return
     const prev = document.activeElement
-    document.documentElement.classList.add('is-locked')
-    closeRef.current?.focus()
+    // Bloque le défilement sans décaler la page : la barre de défilement disparaît,
+    // on rend exactement la largeur qu'elle libère (0 sur téléphone).
+    const root = document.documentElement
+    const before = document.body.getBoundingClientRect().width
+    root.classList.add('is-locked')
+    root.style.setProperty('--lock-gap', `${Math.max(0, document.body.getBoundingClientRect().width - before)}px`)
+    closeRef.current?.focus({ preventScroll: true })
     const onKey = (e) => {
       if (e.key === 'Escape') setOpen(false)
       if (e.key === 'Tab' && panelRef.current) {
@@ -36,8 +41,9 @@ export default function CartDrawer() {
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.documentElement.classList.remove('is-locked')
-      prev?.focus?.()
+      root.classList.remove('is-locked')
+      root.style.removeProperty('--lock-gap')
+      prev?.focus?.({ preventScroll: true })
     }
   }, [open, setOpen])
 
