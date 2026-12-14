@@ -36,8 +36,8 @@ export const FRAMES = GALLERY.map((album, i) => {
   }
 })
 
-// L'album de mariage accroché au mur du fond (pleine résolution : on le voit de face, de près).
-const END_IMG = IMAGES['11']
+// La photo des mariés (« Our Wedding ») accrochée au mur du fond (pleine résolution : on le voit de face, de près).
+const END_IMG = IMAGES.p7
 const END_ALBUM = {
   h: ALBUM_H,
   w: (ALBUM_H * END_IMG.w) / END_IMG.h,

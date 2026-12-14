@@ -6,7 +6,7 @@ import { useCatalog } from '../store/catalog.jsx'
 import AlbumImage from '../components/AlbumImage.jsx'
 import { scrollToSection } from '../lib/scroll.js'
 
-const CLOSING = ['carrousel', 'arabesque', 'ourson'].map((id) => ALBUMS.find((a) => a.id === id)).filter(Boolean)
+const CLOSING = ['aquarelle-fleurie', 'forever', 'hello-baby'].map((id) => ALBUMS.find((a) => a.id === id)).filter(Boolean)
 
 function Exhibit({ album }) {
   return (

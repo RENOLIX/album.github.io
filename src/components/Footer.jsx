@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useGoToSection } from './Nav.jsx'
 import { ALBUMS } from '../data/albums.js'
 
-const SHOP = ['super-heros', 'princesse', 'ourson', 'classique-dore', 'arabesque', 'croco-rose', 'papier-photo']
+const SHOP = ['our-wedding', 'aquarelle-fleurie', 'hello-baby', 'forever', 'bouquet-blanc', 'lin-bordeaux', 'pages-noires']
   .map((id) => ALBUMS.find((a) => a.id === id))
   .filter(Boolean)
 

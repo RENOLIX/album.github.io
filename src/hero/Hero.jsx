@@ -9,7 +9,7 @@ import IMAGES from '../data/albums-images.json'
 // au lieu d'attendre l'affichage du hero.
 const corridorModule = import('./Corridor.jsx')
 for (const a of GALLERY) new Image().src = a.image.srcSm
-new Image().src = import.meta.env.BASE_URL + IMAGES['11'].src // album du mur du fond
+new Image().src = import.meta.env.BASE_URL + IMAGES.p7.src // photo des mariés, mur du fond
 const Corridor = lazy(() => corridorModule)
 
 // Constantes recopiées de Corridor.jsx pour ne pas charger three.js avant l'heure.

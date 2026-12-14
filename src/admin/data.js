@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  addDoc, arrayUnion, collection, deleteDoc, doc, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch,
+  addDoc, arrayUnion, collection, deleteDoc, doc, getDocs, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch,
 } from 'firebase/firestore'
 import { adminDb as db } from './fb.js'
 import { primeMedia } from '../lib/photos.js'
@@ -81,6 +81,20 @@ export async function seedCatalog() {
   const b = writeBatch(db)
   ALBUMS.forEach((a) => b.set(doc(db, 'products', a.id), { ...toDoc(a), createdAt: serverTimestamp(), updatedAt: serverTimestamp() }))
   await b.commit()
+}
+
+/** Remplace tout le catalogue par les albums livrés avec le site (anciens albums et leurs photos effacés). */
+export async function replaceCatalog() {
+  const snap = await getDocs(collection(db, 'products'))
+  const old = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  const keep = new Set(ALBUMS.map((a) => a.id))
+  const b = writeBatch(db)
+  old.filter((p) => !keep.has(p.id)).forEach((p) => b.delete(doc(db, 'products', p.id)))
+  ALBUMS.forEach((a) => b.set(doc(db, 'products', a.id), { ...toDoc(a), createdAt: serverTimestamp(), updatedAt: serverTimestamp() }))
+  await b.commit()
+  // Photos téléversées des anciens albums : plus utilisées.
+  const used = new Set(ALBUMS.map((a) => a.image.path))
+  await Promise.all(old.flatMap((p) => [p.image, ...(p.gallery || []).map((g) => g?.image)]).filter((x) => x && !used.has(x)).map((x) => deletePhoto(x)))
 }
 
 // ---------- Commandes ----------

@@ -88,5 +88,47 @@
     "w": 967,
     "h": 1200,
     "srcSm": "albums/album-16-sm.webp"
+  },
+  "p1": {
+    "src": "albums/photo-1.webp",
+    "w": 1086,
+    "h": 1188,
+    "srcSm": "albums/photo-1-sm.webp"
+  },
+  "p2": {
+    "src": "albums/photo-2.webp",
+    "w": 1086,
+    "h": 1448,
+    "srcSm": "albums/photo-2-sm.webp"
+  },
+  "p3": {
+    "src": "albums/photo-3.webp",
+    "w": 1086,
+    "h": 1448,
+    "srcSm": "albums/photo-3-sm.webp"
+  },
+  "p4": {
+    "src": "albums/photo-4.webp",
+    "w": 1086,
+    "h": 1448,
+    "srcSm": "albums/photo-4-sm.webp"
+  },
+  "p5": {
+    "src": "albums/photo-5.webp",
+    "w": 1086,
+    "h": 1448,
+    "srcSm": "albums/photo-5-sm.webp"
+  },
+  "p6": {
+    "src": "albums/photo-6.webp",
+    "w": 1086,
+    "h": 1448,
+    "srcSm": "albums/photo-6-sm.webp"
+  },
+  "p7": {
+    "src": "albums/photo-7.webp",
+    "w": 1086,
+    "h": 1448,
+    "srcSm": "albums/photo-7-sm.webp"
   }
 }
