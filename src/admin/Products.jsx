@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CATEGORY_LIST, cartonInfo } from '../data/albums.js'
-import { deletePhoto, deleteProduct, reorderProducts, replaceCatalog, saveProduct, seedCatalog, uploadPhoto, useCollection } from './data.js'
+import { deletePhoto, deleteProduct, reorderProducts, saveProduct, seedCatalog, uploadPhoto, useCollection } from './data.js'
 import { Btn, ConfirmBtn, Empty, Field, IconBtn, PageHead, SearchBox, Select, Sheet, useToast } from './kit.jsx'
 import { Icon } from './icons.jsx'
 import { useSession } from './session.jsx'
@@ -57,26 +57,9 @@ export default function Products() {
     }
   }
 
-  const replace = async () => {
-    setSeeding(true)
-    try {
-      await replaceCatalog()
-      toast('Catalogue remplacé par les albums du site.')
-    } catch {
-      toast('Remplacement impossible. Vérifiez la connexion et réessayez.', 'error')
-    } finally {
-      setSeeding(false)
-    }
-  }
-
   return (
     <div className="apage">
       <PageHead title="Albums" sub={loading ? 'Chargement…' : `${products.length} album${products.length > 1 ? 's' : ''} au catalogue · ${products.filter((p) => p.visible !== false).length} en ligne`}>
-        {products.length > 0 && (
-          <ConfirmBtn icon="layers" onConfirm={replace} busy={seeding} confirmLabel="Oui, remplacer tout le catalogue">
-            Remplacer par les albums du site
-          </ConfirmBtn>
-        )}
         <Btn icon="plus" onClick={() => open('nouveau')}>Ajouter un album</Btn>
       </PageHead>
 

@@ -5,7 +5,7 @@ import {
 import { adminDb as db } from './fb.js'
 import { primeMedia } from '../lib/photos.js'
 import { compressImage } from './image.js'
-import { ALBUMS, toDoc } from '../data/albums.js'
+import { ALBUMS, RETIRED_IDS, toDoc } from '../data/albums.js'
 import { DELIVERY, WILAYAS } from '../data/shop.js'
 
 // ---------- Lecture en direct ----------
@@ -83,18 +83,24 @@ export async function seedCatalog() {
   await b.commit()
 }
 
-/** Remplace tout le catalogue par les albums livrés avec le site (anciens albums et leurs photos effacés). */
-export async function replaceCatalog() {
+/**
+ * Met la base à jour avec les albums du site : efface les anciens albums retirés (RETIRED_IDS)
+ * et ajoute ceux du site qui manquent. Les albums créés ou modifiés dans l'admin ne sont pas touchés.
+ * Lancé tout seul à l'ouverture de l'admin ; ne fait rien quand tout est déjà à jour.
+ */
+export async function syncCatalog() {
   const snap = await getDocs(collection(db, 'products'))
-  const old = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-  const keep = new Set(ALBUMS.map((a) => a.id))
+  const have = new Map(snap.docs.map((d) => [d.id, d.data()]))
+  const gone = RETIRED_IDS.filter((id) => have.has(id))
+  const missing = ALBUMS.filter((a) => !have.has(a.id))
+  if (!gone.length && !missing.length) return 0
   const b = writeBatch(db)
-  old.filter((p) => !keep.has(p.id)).forEach((p) => b.delete(doc(db, 'products', p.id)))
-  ALBUMS.forEach((a) => b.set(doc(db, 'products', a.id), { ...toDoc(a), createdAt: serverTimestamp(), updatedAt: serverTimestamp() }))
+  gone.forEach((id) => b.delete(doc(db, 'products', id)))
+  missing.forEach((a) => b.set(doc(db, 'products', a.id), { ...toDoc(a), createdAt: serverTimestamp(), updatedAt: serverTimestamp() }))
   await b.commit()
-  // Photos téléversées des anciens albums : plus utilisées.
-  const used = new Set(ALBUMS.map((a) => a.image.path))
-  await Promise.all(old.flatMap((p) => [p.image, ...(p.gallery || []).map((g) => g?.image)]).filter((x) => x && !used.has(x)).map((x) => deletePhoto(x)))
+  // Photos téléversées des albums effacés : plus utilisées.
+  await Promise.all(gone.flatMap((id) => [have.get(id)?.image, ...(have.get(id)?.gallery || []).map((g) => g?.image)]).map((x) => deletePhoto(x)))
+  return gone.length + missing.length
 }
 
 // ---------- Commandes ----------

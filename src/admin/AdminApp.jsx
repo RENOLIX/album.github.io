@@ -4,7 +4,7 @@ import './admin.css'
 import { SessionProvider, useSession } from './session.jsx'
 import { ToastProvider } from './kit.jsx'
 import { Icon } from './icons.jsx'
-import { useCollection } from './data.js'
+import { syncCatalog, useCollection } from './data.js'
 import Login from './Login.jsx'
 import Dashboard from './Dashboard.jsx'
 import Orders from './Orders.jsx'
@@ -70,6 +70,8 @@ function Rail({ onNavigate }) {
 
 function Shell() {
   const { isAdmin } = useSession()
+  // Catalogue de la base aligné sur les albums du site (anciens albums effacés, nouveaux ajoutés).
+  useEffect(() => { syncCatalog().catch(() => {}) }, [])
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [pathname])

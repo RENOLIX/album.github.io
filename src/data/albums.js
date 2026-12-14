@@ -106,6 +106,13 @@ for (const a of ALBUMS) {
 
 export const getAlbum = (id) => ALBUMS.find((a) => a.id === id)
 
+// Anciens albums retirés du site le 14/12/2026 : ignorés même s'ils sont encore dans la base,
+// et effacés de la base à la prochaine ouverture de l'admin.
+export const RETIRED_IDS = [
+  'super-heros', 'princesse', 'mariee-tresse', 'classique-dore', 'croco-blanc', 'croco-rose', 'croco-rouge',
+  'fenetre-ivoire', 'arabesque', 'carrousel', 'photos-mosaique', 'papier-photo', 'premier-garcon', 'ourson',
+]
+
 // ---------- Base de données (Firestore, collection « products ») ----------
 // Une photo est soit un chemin du site (« albums/album-2.webp »), soit « m:<id> » (photo téléversée).
 const resolve = (p) => (!p ? '' : p.startsWith('m:') || /^(https?:|data:)/.test(p) ? p : base + p)
