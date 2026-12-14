@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Hero from '../hero/Hero.jsx'
-import { ALBUMS, formatPrice } from '../data/albums.js'
+import { ALBUMS, cartonInfo } from '../data/albums.js'
+import { useCatalog } from '../store/catalog.jsx'
+import AlbumImage from '../components/AlbumImage.jsx'
 import { scrollToSection } from '../lib/scroll.js'
 
 const CLOSING = ['carrousel', 'arabesque', 'ourson'].map((id) => ALBUMS.find((a) => a.id === id)).filter(Boolean)
@@ -10,15 +12,7 @@ function Exhibit({ album }) {
   return (
     <article className="exhibit">
       <Link to={`/album/${album.id}`} className="exhibit-object" tabIndex={-1} aria-hidden="true">
-        <img
-          src={album.image.srcSm}
-          width={album.image.w}
-          height={album.image.h}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          draggable="false"
-        />
+        <AlbumImage album={album} loading="lazy" decoding="async" />
       </Link>
       <div className="cartel">
         <h3 className="cartel-name">
@@ -26,7 +20,7 @@ function Exhibit({ album }) {
         </h3>
         <p className="cartel-tag">{album.tagline}</p>
         <p className="cartel-meta">{album.specs.join(' · ')}</p>
-        <p className="cartel-price">{formatPrice(album.price)}</p>
+        <p className="cartel-price">{cartonInfo(album)}</p>
         <Link className="cartel-link" to={`/album/${album.id}`} aria-label={`Voir l'${album.name}`}>
           Voir l'album
         </Link>
@@ -37,6 +31,7 @@ function Exhibit({ album }) {
 
 export default function Home() {
   const { state } = useLocation()
+  const { albums } = useCatalog() // albums en ligne, dans l'ordre réglé dans l'admin
 
   useEffect(() => {
     if (state?.scrollTo) {
@@ -59,7 +54,7 @@ export default function Home() {
             </p>
           </div>
           <div className="hang">
-            {ALBUMS.map((a) => (
+            {albums.map((a) => (
               <Exhibit key={a.id} album={a} />
             ))}
           </div>

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { GALLERY, formatPrice } from '../data/albums.js'
+import { GALLERY } from '../data/albums.js'
 import { scrollToSection } from '../lib/scroll.js'
 import { useMedia } from '../lib/useMedia.js'
 import IMAGES from '../data/albums-images.json'
@@ -127,7 +127,7 @@ export default function Hero() {
             <span className="hud-name">
               <span className="hud-name-text">{album.name}</span>
             </span>
-            <span className="hud-price">{formatPrice(album.price)}</span>
+            <span className="hud-price">Au carton</span>
             <Link className="hud-link" to={`/album/${album.id}`} aria-label={`Voir l'${album.name}`}>
               Voir
             </Link>

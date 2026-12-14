@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { GALLERY, formatPrice } from '../data/albums.js'
+import { GALLERY } from '../data/albums.js'
 import IMAGES from '../data/albums-images.json'
 
 /* ------------------------------------------------------------------ */
@@ -130,7 +130,7 @@ function Cartel({ album, fontsReady, ...props }) {
     drawCartel(canvas, {
       title: album.name,
       meta: album.specs[0],
-      price: formatPrice(album.price),
+      price: 'Vendu au carton',
     })
     texture.needsUpdate = true
   }, [album, fontsReady, canvas, texture])

@@ -61,13 +61,23 @@ export default function Footer() {
                 Contact
               </Link>
             </li>
+            <li>
+              <Link to="/conditions-generales" onClick={top}>
+                Conditions générales de vente
+              </Link>
+            </li>
           </ul>
         </nav>
 
       </div>
 
       <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} Sublimax · Albums photo en Algérie</p>
+        <p>
+          © {new Date().getFullYear()} Sublimax · Albums photo en Algérie ·{' '}
+          <Link to="/conditions-generales" onClick={top} className="footer-legal">
+            Conditions générales
+          </Link>
+        </p>
         <p>
           Developed by{' '}
           <a href="https://sitemagique.com" target="_blank" rel="noopener" className="footer-credit">

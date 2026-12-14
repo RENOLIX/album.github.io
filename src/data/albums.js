@@ -1,5 +1,5 @@
 // Catalogue Sublimax.
-// ⚠️ Les prix (en dinars algériens) sont des EXEMPLES : remplacez-les par vos vrais prix.
+// Aucun prix n’est affiché : les albums se vendent au carton, le prix est donné par téléphone après la commande.
 // Les caractéristiques reprennent ce qui est écrit sur l'emballage de chaque album.
 // Images : photos produit détourées (scripts/detourer.mjs → public/albums/).
 import IMAGES from './albums-images.json'
@@ -7,6 +7,8 @@ import IMAGES from './albums-images.json'
 const base = import.meta.env.BASE_URL
 const img = (n) => ({
   ...IMAGES[n],
+  path: IMAGES[n].src, // chemin relatif, enregistré tel quel dans la base
+  pathSm: IMAGES[n].srcSm,
   src: base + IMAGES[n].src, // pleine taille (fiche produit)
   srcSm: base + IMAGES[n].srcSm, // 640 px (couloir 3D, catalogue, vignettes)
 })
@@ -154,13 +156,102 @@ export const ALBUMS = [
   },
 ]
 
+// Catégorie affichée en petites capitales sur les fiches de l'accueil.
+export const CATEGORY_LIST = ['Enfants', 'Naissance', 'Mariage', 'Classique', 'Papier photo']
+// Le rayon « Enfants & naissance » prend ces catégories ; « Mariage & classiques » prend les autres.
+export const KIDS_CATEGORIES = ['Enfants', 'Naissance']
+const CATEGORIES = {
+  'super-heros': 'Enfants',
+  princesse: 'Enfants',
+  carrousel: 'Naissance',
+  ourson: 'Naissance',
+  'premier-garcon': 'Naissance',
+  'mariee-tresse': 'Mariage',
+  'fenetre-ivoire': 'Mariage',
+  'classique-dore': 'Classique',
+  arabesque: 'Classique',
+  'croco-blanc': 'Classique',
+  'croco-rose': 'Classique',
+  'croco-rouge': 'Classique',
+  'photos-mosaique': 'Classique',
+  'papier-photo': 'Papier photo',
+}
+// Rayon « Les tendances », dans cet ordre.
+const TRENDS = ['classique-dore', 'carrousel', 'super-heros', 'fenetre-ivoire', 'ourson', 'arabesque', 'croco-rose', 'princesse', 'premier-garcon', 'mariee-tresse']
+const rank = (id) => (TRENDS.includes(id) ? TRENDS.indexOf(id) : TRENDS.length + ALBUMS.findIndex((a) => a.id === id))
+for (const a of ALBUMS) {
+  a.category = CATEGORIES[a.id] ?? 'Album'
+  a.trend = TRENDS.includes(a.id)
+  a.order = rank(a.id)
+  a.visible = true
+  a.photos = [a.image]
+  a.soldOut = false
+}
+
 export const getAlbum = (id) => ALBUMS.find((a) => a.id === id)
+
+// ---------- Base de données (Firestore, collection « products ») ----------
+// Une photo est soit un chemin du site (« albums/album-2.webp »), soit « m:<id> » (photo téléversée).
+const resolve = (p) => (!p ? '' : p.startsWith('m:') || /^(https?:|data:)/.test(p) ? p : base + p)
+
+const photo = (path, pathSm, w, h) => ({
+  path: path || '',
+  pathSm: pathSm || path || '',
+  src: resolve(path),
+  srcSm: resolve(pathSm || path),
+  w: w || 1000,
+  h: h || 1200,
+})
+
+/** Album de la base → album affiché par la boutique. */
+export function fromDoc(id, d) {
+  const image = photo(d.image, d.imageSm, d.w, d.h)
+  const gallery = (Array.isArray(d.gallery) ? d.gallery : []).filter((g) => g?.image).map((g) => photo(g.image, g.imageSm, g.w, g.h))
+  return {
+    id,
+    name: d.name || 'Album',
+    tagline: d.tagline || '',
+    description: d.description || '',
+    specs: Array.isArray(d.specs) ? d.specs.filter(Boolean) : [],
+    perCarton: Number.isInteger(Number(d.perCarton)) && Number(d.perCarton) > 0 ? Number(d.perCarton) : null,
+    category: d.category || 'Album',
+    trend: Boolean(d.trend),
+    order: Number.isFinite(d.order) ? d.order : 999,
+    visible: d.visible !== false,
+    soldOut: Boolean(d.soldOut),
+    image,
+    photos: [image, ...gallery], // la principale puis la galerie (page de l'album)
+  }
+}
+
+/** Album intégré au site → document de la base (premier remplissage depuis l'admin). */
+export const toDoc = (a) => ({
+  name: a.name,
+  tagline: a.tagline,
+  description: a.description,
+  specs: a.specs,
+  perCarton: a.perCarton ?? null,
+  category: a.category,
+  trend: a.trend,
+  order: a.order,
+  visible: true,
+  soldOut: false,
+  image: a.image.path,
+  imageSm: a.image.pathSm,
+  w: a.image.w,
+  h: a.image.h,
+})
 
 // Les 6 albums accrochés dans le couloir 3D (le mur du fond garde l'album de mariage).
 export const GALLERY = ['super-heros', 'classique-dore', 'carrousel', 'fenetre-ivoire', 'ourson', 'croco-rouge']
   .map(getAlbum)
   .filter(Boolean)
 
-// Prix en dinars algériens : « 2 900 DA »
+// Montants (admin : frais de livraison, anciennes commandes) : « 2 900 DA »
 const dzd = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 export const formatPrice = (n) => `${dzd.format(n).replace(/\u202f|\u00a0/g, '\u00a0')}\u00a0DA`
+
+// Vente au carton : la quantité commandée est un nombre de cartons (1 minimum).
+export const MAX_CARTONS = 50
+export const cartons = (n) => `${n}\u00a0carton${n > 1 ? 's' : ''}`
+export const cartonInfo = (album) => (album?.perCarton ? `Carton de ${album.perCarton} albums` : 'Vendu au carton')

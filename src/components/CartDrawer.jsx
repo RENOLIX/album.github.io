@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../store/cart.jsx'
-import { formatPrice, getAlbum } from '../data/albums.js'
+import { cartonInfo, cartons, MAX_CARTONS } from '../data/albums.js'
+import { useCatalog } from '../store/catalog.jsx'
+import AlbumImage from './AlbumImage.jsx'
 import { useGoToSection } from './Nav.jsx'
 import { Close, Minus, Plus } from './Icons.jsx'
 
 export default function CartDrawer() {
-  const { lines, total, open, setOpen, setQty, remove } = useCart()
+  const { lines, count, open, setOpen, setQty, remove } = useCart()
+  const { getAlbum } = useCatalog()
   const navigate = useNavigate()
   const panelRef = useRef(null)
   const closeRef = useRef(null)
@@ -82,34 +85,33 @@ export default function CartDrawer() {
             <ul className="drawer-lines">
               {lines.map((line) => {
                 const album = getAlbum(line.albumId)
-                const unit = album.price
                 return (
                   <li key={line.id} className="line">
                     <Link to={`/album/${album.id}`} className="line-thumb" onClick={() => setOpen(false)}>
-                      <img src={album.image.srcSm} alt="" />
+                      <AlbumImage album={album} />
                     </Link>
                     <div className="line-body">
                       <div className="line-top">
                         <p className="line-name">
                           {album.name}
                         </p>
-                        <p className="line-price">{formatPrice(unit * line.qty)}</p>
+                        <p className="line-price">{cartons(line.qty)}</p>
                       </div>
-                      <p className="line-meta">{album.specs.join(' · ')}</p>
+                      <p className="line-meta">{album.perCarton ? `${cartonInfo(album)} · ${line.qty * album.perCarton} albums` : cartonInfo(album)}</p>
                       <div className="line-actions">
-                        <div className="stepper" role="group" aria-label={`Quantité, ${album.name}`}>
+                        <div className="stepper" role="group" aria-label={`Nombre de cartons, ${album.name}`}>
                           <button
                             onClick={() => setQty(line.id, line.qty - 1)}
                             disabled={line.qty <= 1}
-                            aria-label="Retirer un exemplaire"
+                            aria-label="Retirer un carton"
                           >
                             <Minus width={16} height={16} />
                           </button>
                           <span aria-live="polite">{line.qty}</span>
                           <button
                             onClick={() => setQty(line.id, line.qty + 1)}
-                            disabled={line.qty >= 20}
-                            aria-label="Ajouter un exemplaire"
+                            disabled={line.qty >= MAX_CARTONS}
+                            aria-label="Ajouter un carton"
                           >
                             <Plus width={16} height={16} />
                           </button>
@@ -125,10 +127,10 @@ export default function CartDrawer() {
             </ul>
             <div className="drawer-foot">
               <div className="drawer-total">
-                <span>Sous-total</span>
-                <strong>{formatPrice(total)}</strong>
+                <span>Total</span>
+                <strong>{cartons(count)}</strong>
               </div>
-              <p className="muted small">Livraison calculée à l'étape suivante. Paiement à la livraison.</p>
+              <p className="muted small">Nous vous appelons après la commande pour vous donner le prix. Paiement à la livraison.</p>
               <button className="btn btn-primary btn-block" onClick={checkout}>
                 Passer commande
               </button>

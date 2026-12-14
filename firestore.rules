@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// SUBLIMAX : règles de sécurité Firestore (projet album-cec1f).
+// À coller dans Console Firebase > Firestore > Règles, puis « Publier ».
+// Le site (public) lit le catalogue, passe des commandes et envoie des messages ;
+// seule l'équipe connectée (collection staff) lit les commandes et modifie la boutique.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function staffPath() { return /databases/$(database)/documents/staff/$(request.auth.uid); }
+    function isStaff() { return signedIn() && exists(staffPath()); }
+    function isAdmin() { return isStaff() && get(staffPath()).data.role == 'admin'; }
+
+    // Catalogue : lecture publique, modification par l'équipe
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    // Photos téléversées depuis l'admin (WebP compressé, < 1 Mo par photo)
+    match /media/{id} {
+      allow read: if true;
+      allow create, update: if isStaff() && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
+      allow delete: if isStaff();
+    }
+    // Réglages (tarifs de livraison) : lecture publique, modification par un administrateur
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Commandes : le client crée (formulaire validé), l'équipe lit et traite, l'admin supprime
+    match /orders/{id} {
+      allow create: if validOrder(id, request.resource.data);
+      allow read, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+    function validOrder(id, d) {
+      return d.keys().hasOnly(['number', 'status', 'payment', 'customer', 'delivery', 'items', 'subtotal', 'shipping', 'total', 'createdAt'])
+        && d.number == id && id.matches('^SBX-[A-Z0-9]{4,12}$')
+        && d.status == 'nouvelle'
+        && d.createdAt == request.time
+        && d.items is list && d.items.size() > 0 && d.items.size() <= 50
+        && d.subtotal is number && d.shipping is number && d.total is number && d.total >= 0 && d.total < 100000000
+        && d.customer.name is string && d.customer.name.size() > 1 && d.customer.name.size() <= 120
+        && d.customer.phone is string && d.customer.phone.matches('^0[567][0-9]{8}$')
+        && d.customer.wilaya is string && d.customer.wilaya.size() <= 60
+        && d.customer.commune is string && d.customer.commune.size() <= 120
+        && d.customer.address is string && d.customer.address.size() <= 300
+        && d.customer.note is string && d.customer.note.size() <= 1000;
+    }
+
+    // Messages du formulaire de contact
+    match /messages/{id} {
+      allow create: if validMessage(request.resource.data);
+      allow read, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+    function validMessage(d) {
+      return d.keys().hasOnly(['name', 'contact', 'subject', 'message', 'status', 'createdAt'])
+        && d.status == 'non lu'
+        && d.createdAt == request.time
+        && d.name is string && d.name.size() > 1 && d.name.size() <= 120
+        && d.contact is string && d.contact.size() > 4 && d.contact.size() <= 160
+        && d.subject is string && d.subject.size() <= 120
+        && d.message is string && d.message.size() >= 10 && d.message.size() <= 3000;
+    }
+
+    // Équipe : premier admin créé une seule fois (avec meta/setup), puis géré par les admins
+    match /staff/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isAdmin() || (
+        signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'admin'
+        && !exists(/databases/$(database)/documents/meta/setup)
+        && existsAfter(/databases/$(database)/documents/meta/setup)
+      );
+      allow update, delete: if isAdmin();
+    }
+    match /meta/{id} {
+      allow read: if true;
+      allow create: if id == 'setup' && signedIn()
+        && request.resource.data.by == request.auth.uid
+        && getAfter(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role == 'admin';
+    }
+  }
+}
