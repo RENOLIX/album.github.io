@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Liens propres (sans #) : le site vit dans /album.github.io/ sur GitHub Pages.
+// Liens propres (sans #) : le site vit à la racine de albummariagealgerie.com (GitHub Pages, domaine perso).
 // GitHub Pages ne connaît pas les routes React : 404.html (copie d'index.html)
 // relance l'app sur n'importe quelle adresse, et le routeur affiche la bonne page.
 const spaFallback = () => ({
@@ -15,8 +15,8 @@ const spaFallback = () => ({
   },
 })
 
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/album.github.io/' : '/',
+export default defineConfig(() => ({
+  base: '/',
   plugins: [react(), spaFallback()],
   build: {
     chunkSizeWarningLimit: 1200,

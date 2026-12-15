@@ -9,7 +9,7 @@ import { CatalogProvider } from './store/catalog.jsx'
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 
-// Racine du site sans la barre finale (« /album.github.io » en ligne, « » en local).
+// Racine du site sans la barre finale (« » : le site est à la racine du domaine).
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 // Les anciens liens avec # (#/album/x, #/admin…) mènent à la même page, sans le #.
