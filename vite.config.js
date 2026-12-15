@@ -38,7 +38,7 @@ export default defineConfig(() => ({
   plugins: [react(), seo()],
   build: {
     chunkSizeWarningLimit: 1200,
-    rollupOptions: { output: { manualChunks: (id) => (id.includes('three') || id.includes('@react-three') ? 'three' : undefined) } },
+    // three.js reste dans le morceau de la 3D (import dynamique), chargé seulement au premier geste.
   },
   server: { port: 5173 },
 }))
