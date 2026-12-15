@@ -129,7 +129,7 @@ function Cartel({ album, fontsReady, ...props }) {
   useEffect(() => {
     drawCartel(canvas, {
       title: album.name,
-      meta: album.specs[0],
+      meta: album.specs?.[0] ?? '',
       price: 'Vendu au carton',
     })
     texture.needsUpdate = true
@@ -193,7 +193,7 @@ function Reflection({ frame, tex, narrow, turn }) {
   )
 }
 
-function Frame({ frame, tex, shadowTex, fontsReady, onOpen, narrow, turn }) {
+function Frame({ frame, album, tex, shadowTex, fontsReady, onOpen, narrow, turn }) {
   const inner = useRef()
   const [hovered, setHovered] = useState(false)
   const { w, h } = frame
@@ -240,7 +240,7 @@ function Frame({ frame, tex, shadowTex, fontsReady, onOpen, narrow, turn }) {
         <Picture frame={frame} tex={tex} />
       </group>
 
-      <Cartel album={frame.album} fontsReady={fontsReady} position={[-w / 2 + 0.22, -h / 2 - 0.32, -0.092]} />
+      <Cartel album={album ?? frame.album} fontsReady={fontsReady} position={[-w / 2 + 0.22, -h / 2 - 0.32, -0.092]} />
     </group>
     </group>
   )
@@ -447,7 +447,7 @@ function useFontsReady() {
   return ready
 }
 
-function Scene({ progress, pointer, onOpen, reduced, onReady }) {
+function Scene({ progress, pointer, onOpen, reduced, onReady, live }) {
   const shadowTex = useShadowTexture()
   const fontsReady = useFontsReady()
   const textures = useLoader(THREE.TextureLoader, TEXTURE_SRCS)
@@ -500,6 +500,7 @@ function Scene({ progress, pointer, onOpen, reduced, onReady }) {
           <Frame
             key={f.key}
             frame={f}
+            album={live?.(f.album.id)}
             tex={textures[i]}
             shadowTex={shadowTex}
             fontsReady={fontsReady}
@@ -514,7 +515,7 @@ function Scene({ progress, pointer, onOpen, reduced, onReady }) {
   )
 }
 
-export default function Corridor({ progress, pointer, onOpen, active, reduced }) {
+export default function Corridor({ progress, pointer, onOpen, active, reduced, live }) {
   const [ready, setReady] = useState(false)
   const onReady = useCallback(() => setReady(true), [])
   // Net sur les écrans haute densité, sans dépasser 2 (au-delà, le coût explose pour un gain invisible).
@@ -529,7 +530,7 @@ export default function Corridor({ progress, pointer, onOpen, active, reduced })
       gl={{ antialias: dpr < 2, powerPreference: 'high-performance', stencil: false }}
       aria-hidden="true"
     >
-      <Scene progress={progress} pointer={pointer} onOpen={onOpen} reduced={reduced} onReady={onReady} />
+      <Scene progress={progress} pointer={pointer} onOpen={onOpen} reduced={reduced} onReady={onReady} live={live} />
     </Canvas>
   )
 }

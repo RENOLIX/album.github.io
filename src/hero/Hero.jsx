@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { GALLERY } from '../data/albums.js'
+import { useCatalog } from '../store/catalog.jsx'
 import { scrollToSection } from '../lib/scroll.js'
 import { useMedia } from '../lib/useMedia.js'
 import IMAGES from '../data/albums-images.json'
@@ -83,7 +84,10 @@ export default function Hero() {
 
   const visit = () => window.scrollBy({ top: window.innerHeight * 0.85, behavior: reduced ? 'auto' : 'smooth' })
 
-  const album = GALLERY[bay]
+  // Noms et caractéristiques tels qu'enregistrés dans l'admin (les photos du couloir restent celles du site).
+  const { getAlbum } = useCatalog()
+  const live = useCallback((id) => getAlbum(id), [getAlbum])
+  const album = live(GALLERY[bay].id) ?? GALLERY[bay]
 
   return (
     <section className="hero" ref={heroRef} aria-label="Galerie des albums">
@@ -95,6 +99,7 @@ export default function Hero() {
             onOpen={onOpen}
             active={active}
             reduced={reduced}
+            live={live}
           />
         </Suspense>
 
