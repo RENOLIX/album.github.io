@@ -4,7 +4,7 @@
 // Images : photos produit détourées (scripts/detourer.mjs → public/albums/).
 import IMAGES from './albums-images.json'
 
-const base = import.meta.env.BASE_URL
+const base = import.meta.env?.BASE_URL ?? '/' // aussi lu au build (pages SEO), hors de Vite
 const img = (n) => ({
   ...IMAGES[n],
   path: IMAGES[n].src, // chemin relatif, enregistré tel quel dans la base

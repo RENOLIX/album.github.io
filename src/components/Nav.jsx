@@ -44,7 +44,7 @@ export default function Nav() {
         Aller au contenu
       </a>
       <Link to="/" className="wordmark" aria-label="Sublimax, accueil" onClick={() => window.scrollTo(0, 0)}>
-        <img src={import.meta.env.BASE_URL + 'logo.webp'} width="900" height="112" alt="" className="logo" />
+        <img src={import.meta.env.BASE_URL + 'logo.webp'} srcSet={`${import.meta.env.BASE_URL}logo-sm.webp 450w, ${import.meta.env.BASE_URL}logo.webp 900w`} sizes="(max-width: 700px) 9rem, 14rem" width="900" height="112" alt="" className="logo" />
       </Link>
       <nav className="nav-links" aria-label="Navigation principale">
         {LINKS.map((l) => (

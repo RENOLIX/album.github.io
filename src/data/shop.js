@@ -6,6 +6,12 @@ export const DELIVERY = [
   { id: 'bureau', label: 'Retrait au bureau de livraison', hint: 'Vous récupérez le colis au bureau de votre wilaya.', fee: 400 },
 ]
 
+// Numéros de la boutique (pied de page, page Contact, fiche Google).
+export const PHONES = [
+  { tel: '+213541378313', label: '0541 37 83 13' },
+  { tel: '+213555502809', label: '0555 50 28 09' },
+]
+
 export const getDelivery = (id) => DELIVERY.find((d) => d.id === id) ?? DELIVERY[0]
 
 // Les 58 wilayas, dans l'ordre officiel des codes.

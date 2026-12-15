@@ -4,14 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f3f2ef" />
-    <meta name="description" content="Sublimax — albums photo : enfants, mariage, classiques dorés. Une galerie à parcourir, un album pour chaque souvenir." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <meta name="geo.region" content="DZ" />
+    <meta name="geo.placename" content="Algérie" />
+    <meta name="format-detection" content="telephone=no" />
+    <!--seo-->
     <link rel="preload" as="image" href="/poster-portrait.webp" media="(max-aspect-ratio: 85/100)" fetchpriority="high" />
     <link rel="preload" as="image" href="/poster-landscape.webp" media="(min-aspect-ratio: 85/100)" fetchpriority="high" />
-    <title>Sublimax — Albums photo</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Haut de l'accueil écrit en HTML : affiché avant le JavaScript, puis remplacé à l'identique par React. -->
+    <div id="root"><!--shell:start--><header class="nav"><a class="skip-link" href="#contenu">Aller au contenu</a><a class="wordmark" aria-label="Sublimax, accueil" href="/"><img width="900" height="112" alt="" class="logo" src="/logo.webp" srcset="/logo-sm.webp 450w, /logo.webp 900w" sizes="(max-width: 700px) 9rem, 14rem"></a><nav class="nav-links" aria-label="Navigation principale"><a class="nav-link" href="/#albums">Albums</a><a class="nav-link" href="/#etapes">Comment ça marche</a><a class="nav-link" href="/contact">Contact</a></nav><div class="nav-actions"><a class="nav-contact" href="/contact">Contact</a><a class="btn btn-primary btn-small" href="/#albums">Voir les albums</a></div></header><section class="hero" aria-label="Galerie des albums"><div class="hero-stage"><div class="hero-intro"><h1 class="hero-title">Sortez vos photos <span class="nowrap">du téléphone.</span></h1><p class="hero-lede">Albums photo de mariage, de naissance et de famille, vendus au carton partout en Algérie. Avancez dans la galerie et choisissez le vôtre.</p><div class="hero-actions"><a class="btn btn-primary" href="/#albums">Voir les albums</a><a class="btn btn-ghost" href="/#albums">Visiter la galerie</a></div></div></div></section><!--shell:end--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

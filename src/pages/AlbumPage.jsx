@@ -4,6 +4,7 @@ import { cartonInfo, MAX_CARTONS } from '../data/albums.js'
 import { useCatalog } from '../store/catalog.jsx'
 import AlbumImage from '../components/AlbumImage.jsx'
 import { useCart } from '../store/cart.jsx'
+import { useSeo } from '../lib/seo.js'
 import { Check, Minus, Plus } from '../components/Icons.jsx'
 
 /**
@@ -52,6 +53,7 @@ function useHoverZoom() {
 }
 
 function NotFound() {
+  useSeo({ title: 'Page introuvable — Sublimax', noindex: true })
   return (
     <main id="contenu" className="page notfound">
       <h1 className="display">Cet album n'est pas accroché ici.</h1>
@@ -80,12 +82,7 @@ function Product({ album }) {
   const [shown, setShown] = useState(0)
   const current = photos[Math.min(shown, photos.length - 1)]
 
-  useEffect(() => {
-    document.title = `${album.name} — Sublimax`
-    return () => {
-      document.title = 'Sublimax — Albums photo'
-    }
-  }, [album])
+  useSeo({ album })
 
   useEffect(() => {
     if (!added) return

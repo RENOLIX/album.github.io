@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { TERMS_PAGE, useSeo } from '../lib/seo.js'
 
 // Conditions générales de vente Sublimax.
 // Texte type à relire par le gérant : délais, zones et contacts sont à ajuster à la réalité de la boutique.
@@ -167,12 +167,7 @@ const SECTIONS = [
 ]
 
 export default function Terms() {
-  useEffect(() => {
-    document.title = 'Conditions générales de vente — Sublimax'
-    return () => {
-      document.title = 'Sublimax — Albums photo'
-    }
-  }, [])
+  useSeo(TERMS_PAGE)
 
   return (
     <main id="contenu" className="page legal-page">

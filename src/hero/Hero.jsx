@@ -6,12 +6,35 @@ import { scrollToSection } from '../lib/scroll.js'
 import { useMedia } from '../lib/useMedia.js'
 import IMAGES from '../data/albums-images.json'
 
-// La 3D et les photos du couloir sont demandées dès le chargement de la page, en parallèle,
-// au lieu d'attendre l'affichage du hero.
-const corridorModule = import('./Corridor.jsx')
-for (const a of GALLERY) new Image().src = a.image.srcSm
-new Image().src = import.meta.env.BASE_URL + IMAGES.p7.src // photo des mariés, mur du fond
-const Corridor = lazy(() => corridorModule)
+// La 3D (three.js, le plus gros du site) n'est chargée qu'au premier geste du visiteur : défilement,
+// souris, toucher ou clavier. D'ici là, l'image fixe du couloir (même vue) est affichée : la page
+// s'ouvre tout de suite, même sur un petit téléphone.
+let corridorModule = null
+const loadCorridor = () => {
+  if (!corridorModule) {
+    corridorModule = import('./Corridor.jsx')
+    for (const a of GALLERY) new Image().src = a.image.srcSm
+    new Image().src = import.meta.env.BASE_URL + IMAGES.p7.src // photo des mariés, mur du fond
+  }
+  return corridorModule
+}
+const Corridor = lazy(loadCorridor)
+const WAKE = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown']
+
+/** Vrai dès le premier geste du visiteur (ou tout de suite s'il a déjà défilé). */
+function useWoken() {
+  const [woken, setWoken] = useState(() => window.scrollY > 0)
+  useEffect(() => {
+    if (woken) return undefined
+    const wake = () => {
+      loadCorridor()
+      setWoken(true)
+    }
+    WAKE.forEach((e) => window.addEventListener(e, wake, { passive: true, once: true }))
+    return () => WAKE.forEach((e) => window.removeEventListener(e, wake))
+  }, [woken])
+  return woken
+}
 
 // Constantes recopiées de Corridor.jsx pour ne pas charger three.js avant l'heure.
 const BAY = 4.6
@@ -31,6 +54,7 @@ export default function Hero() {
   const [atEnd, setAtEnd] = useState(false)
   const [active, setActive] = useState(true)
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
+  const woken = useWoken()
 
   useEffect(() => {
     let raf = 0
@@ -92,7 +116,7 @@ export default function Hero() {
   return (
     <section className="hero" ref={heroRef} aria-label="Galerie des albums">
       <div className="hero-stage" onPointerMove={onPointerMove}>
-        <Suspense fallback={<div className="corridor-canvas corridor-fallback" />}>
+        {woken && <Suspense fallback={<div className="corridor-canvas corridor-fallback" />}>
           <Corridor
             progress={progress}
             pointer={pointer}
@@ -101,15 +125,15 @@ export default function Hero() {
             reduced={reduced}
             live={live}
           />
-        </Suspense>
+        </Suspense>}
 
         <div className="hero-intro" ref={introRef}>
           <h1 className="hero-title">
             Sortez vos photos <span className="nowrap">du téléphone.</span>
           </h1>
           <p className="hero-lede">
-            Des albums photo pour ranger vos souvenirs : enfants, mariage, classiques dorés. Avancez dans la
-            galerie et choisissez le vôtre.
+            Albums photo de mariage, de naissance et de famille, vendus au carton partout en Algérie. Avancez
+            dans la galerie et choisissez le vôtre.
           </p>
           <div className="hero-actions">
             <button className="btn btn-primary" onClick={() => scrollToSection('albums')}>
@@ -133,7 +157,7 @@ export default function Hero() {
               <span className="hud-name-text">{album.name}</span>
             </span>
             <span className="hud-price">Au carton</span>
-            <Link className="hud-link" to={`/album/${album.id}`} aria-label={`Voir l'${album.name}`}>
+            <Link className="hud-link" to={`/album/${album.id}`} aria-label={`Voir ${album.name}`}>
               Voir
             </Link>
           </div>

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { normalizePhone } from '../data/shop.js'
+import { PHONES, normalizePhone } from '../data/shop.js'
 import { saveMessage } from '../store/records.js'
 import { Check } from '../components/Icons.jsx'
+import { CONTACT_PAGE, useSeo } from '../lib/seo.js'
 
 const SUBJECTS = ['Question sur un album', 'Suivi de commande', 'Commande en quantité', 'Autre']
 const EMPTY = { name: '', contact: '', subject: SUBJECTS[0], message: '' }
@@ -22,9 +23,7 @@ export default function Contact() {
   const [sent, setSent] = useState(null)
   const formRef = useRef(null)
 
-  useEffect(() => {
-    document.title = 'Contact — Sublimax'
-  }, [])
+  useSeo(CONTACT_PAGE)
 
   const set = (k) => (e) => {
     const v = e.target.value
@@ -60,6 +59,16 @@ export default function Contact() {
             Une question sur un album, une commande en quantité pour un mariage ou une école ? Écrivez-nous, nous
             vous répondons par téléphone ou par e-mail.
           </p>
+          <div className="contact-phones">
+            <p className="contact-phones-label">Appelez-nous</p>
+            <ul>
+              {PHONES.map((p) => (
+                <li key={p.tel}>
+                  <a href={`tel:${p.tel}`}>{p.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {sent ? (

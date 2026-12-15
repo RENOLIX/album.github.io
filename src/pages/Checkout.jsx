@@ -7,6 +7,7 @@ import AlbumImage from '../components/AlbumImage.jsx'
 import { DELIVERY, WILAYAS, formatPhone, normalizePhone } from '../data/shop.js'
 import { saveOrder } from '../store/records.js'
 import { Check, Minus, Plus } from '../components/Icons.jsx'
+import { useSeo } from '../lib/seo.js'
 
 const EMPTY = { name: '', phone: '', wilaya: '', commune: '', address: '', delivery: 'domicile', note: '' }
 
@@ -46,9 +47,7 @@ export default function Checkout() {
   const [order, setOrder] = useState(null)
   const formRef = useRef(null)
 
-  useEffect(() => {
-    document.title = order ? 'Commande confirmée — Sublimax' : 'Commande — Sublimax'
-  }, [order])
+  useSeo({ title: order ? 'Commande confirmée — Sublimax' : 'Commande — Sublimax', path: '/commande', noindex: true })
 
   const wilayaCode = WILAYAS.find((w) => w.name === form.wilaya)?.code ?? ''
   // Modes proposés selon la wilaya (réglés dans l'admin). Aucun montant n'est affiché : le prix est donné par téléphone.
